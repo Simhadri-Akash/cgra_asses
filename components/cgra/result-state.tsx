@@ -24,12 +24,12 @@ const toneColor = {
 } as const
 
 export function ResultState() {
-  const { scores, redFlags, setView } = useCgra()
+  const { scores, redFlags, setView, completion, reviewStatus, transitionReview } = useCgra()
 
-  const scored = scores.domains.filter((d) => d.max > 1)
+  const scored = scores.domains
   const chartData = scored.map((d) => ({
     domain: DOMAIN_META.find((m) => m.id === d.id)?.short ?? d.label,
-    value: d.percent,
+    value: (d.normalized ?? 0) * 100,
   }))
 
   const cls = scores.classification
@@ -61,7 +61,7 @@ export function ResultState() {
               Composite risk score
             </div>
             <div className="mt-3 flex items-end gap-2">
-              <span className="text-5xl font-bold tabular-nums text-navy">{scores.total}</span>
+              <span className="text-5xl font-bold tabular-nums text-navy">{scores.total ?? '—'}</span>
               <span className="mb-1 text-lg text-muted-foreground">/100</span>
             </div>
             <span
@@ -86,6 +86,14 @@ export function ResultState() {
             <div className="flex items-center justify-between">
               <span className="text-muted-foreground">Awaiting reviewer</span>
               <span className="font-semibold text-navy">{REVIEWER.name}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-muted-foreground">Data confidence</span>
+              <span className="font-semibold text-navy">{completion.confidence}</span>
+            </div>
+            <div className="flex items-center justify-between">
+              <span className="text-muted-foreground">Review status</span>
+              <span className="font-semibold text-navy">{reviewStatus}</span>
             </div>
           </div>
         </Panel>
@@ -121,7 +129,8 @@ export function ResultState() {
         <h3 className="mb-3 text-sm font-semibold text-navy">Domain breakdown</h3>
         <ul className="grid gap-x-6 gap-y-3 sm:grid-cols-2">
           {scored.map((d) => {
-            const rt = riskTone(d.percent)
+            const percent = (d.normalized ?? 0) * 100
+            const rt = riskTone(percent)
             return (
               <li key={d.id}>
                 <div className="mb-1 flex items-center justify-between text-sm">
@@ -130,10 +139,10 @@ export function ResultState() {
                     className="font-semibold tabular-nums"
                     style={{ color: toneColor[rt.tone] }}
                   >
-                    {d.percent} · {rt.label}
+                    {Math.round(percent)} · {rt.label} · {d.obtained}/{d.maxApplicable} raw · {d.weighted.toFixed(1)}/{d.weight}
                   </span>
                 </div>
-                <ProgressBar value={d.percent} tone={rt.tone} className="h-1.5" />
+                <ProgressBar value={percent} tone={rt.tone} className="h-1.5" />
               </li>
             )
           })}
@@ -171,7 +180,14 @@ export function ResultState() {
         <Button variant="outline" size="lg" onClick={() => setView('review')}>
           Back to review
         </Button>
-        <Button size="lg" onClick={() => setView('signoff')} className="bg-brand hover:bg-brand-hover">
+        <Button
+          size="lg"
+          onClick={() => {
+            if (reviewStatus === 'awaiting-review') transitionReview('under-review')
+            setView('signoff')
+          }}
+          className="bg-brand hover:bg-brand-hover"
+        >
           Proceed to clinical sign-off
           <ArrowRight className="size-4" />
         </Button>

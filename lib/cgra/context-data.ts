@@ -42,15 +42,18 @@ export const SOURCE_LABELS = [
   'Caregiver interview',
   'Clinical observation',
   'Medical records',
+  'Measurement',
   'Mixed sources',
 ] as const
 
 export const REVIEW_STATUS_OPTIONS = [
-  { value: 'not-submitted', label: 'Not submitted' },
+  { value: 'draft', label: 'Draft' },
+  { value: 'submitted', label: 'Submitted' },
   { value: 'awaiting-review', label: 'Awaiting clinical review' },
   { value: 'under-review', label: 'Under review' },
   { value: 'clarification-requested', label: 'Clarification requested' },
   { value: 'approved', label: 'Approved' },
+  { value: 'finalized', label: 'Finalized' },
   { value: 'rejected', label: 'Rejected with reason' },
 ] as const
 
@@ -77,17 +80,17 @@ export const EXISTING_CONCERNS = [
 ]
 
 export const DOMAIN_META: { id: DomainId; label: string; short: string }[] = [
-  { id: 'medical', label: 'Medical complexity', short: 'Medical' },
-  { id: 'medication', label: 'Medication safety', short: 'Medication' },
-  { id: 'functional', label: 'Functional ability', short: 'Functional' },
-  { id: 'mobility', label: 'Mobility and falls', short: 'Mobility' },
-  { id: 'cognition', label: 'Cognition', short: 'Cognition' },
-  { id: 'mental', label: 'Mental wellbeing', short: 'Mental' },
-  { id: 'nutrition', label: 'Nutrition', short: 'Nutrition' },
-  { id: 'sensory', label: 'Sensory health', short: 'Sensory' },
-  { id: 'bone', label: 'Bone health', short: 'Bone' },
-  { id: 'homeSafety', label: 'Home safety', short: 'Home' },
-  { id: 'emergency', label: 'Emergency readiness', short: 'Emergency' },
+  { id: 'A', label: 'Medical complexity', short: 'Medical' },
+  { id: 'B', label: 'Medication safety', short: 'Medication' },
+  { id: 'C', label: 'Functional dependency: ADL and IADL', short: 'Functional' },
+  { id: 'D', label: 'Mobility and falls', short: 'Mobility' },
+  { id: 'E', label: 'Cognition and emotional health', short: 'Cognition' },
+  { id: 'F', label: 'Nutrition and vitality', short: 'Nutrition' },
+  { id: 'G', label: 'Vision, hearing and communication', short: 'Sensory' },
+  { id: 'H', label: 'Bone health', short: 'Bone' },
+  { id: 'I', label: 'Home safety', short: 'Home' },
+  { id: 'J', label: 'Emergency readiness', short: 'Emergency' },
+  { id: 'K', label: 'Healthcare utilization and coordination', short: 'Coordination' },
 ]
 
 export const PROTOTYPE_NOTICE =

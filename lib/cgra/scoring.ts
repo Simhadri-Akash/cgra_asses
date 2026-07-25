@@ -1,133 +1,97 @@
+import { DOMAINS } from './definition'
+import { SCORED_QUESTIONS } from './questions'
 import { SECTIONS } from './sections'
-import { DOMAIN_META } from './context-data'
-import type { ActiveRedFlag, Answers, DomainId, DomainScore, Question, SectionStatus } from './types'
+import { calculateCompleteness, isAnswered, isApplicable } from './completeness'
+import type { ActiveRedFlag, Answers, DomainScore, RiskClass, ScoreResult, SectionStatus } from './types'
+import type { Question } from './types'
 
-export function isAnswered(v: Answers[string]): boolean {
-  if (v === undefined || v === null) return false
-  if (typeof v === 'string') return v.trim() !== ''
-  if (Array.isArray(v)) return v.length > 0
-  if (typeof v === 'number') return !Number.isNaN(v)
-  return true
-}
+export { isAnswered }
 
-/** Questions currently visible given conditional rules. */
 export function visibleQuestions(questions: Question[], answers: Answers): Question[] {
-  return questions.filter((q) => {
-    if (!q.showWhen) return true
-    const dep = answers[q.showWhen.qid]
-    if (typeof dep !== 'string') return false
-    return q.showWhen.equals.includes(dep)
-  })
+  return questions.filter((question) => isApplicable(question, answers))
 }
 
-function optionRisk(q: Question, value: string): number {
-  const opt = q.options?.find((o) => o.value === value)
-  return opt?.risk ?? 0
+function halfUp(value: number): number {
+  return Math.floor(value + 0.5)
 }
 
-function measurementOutOfRange(q: Question, value: number): 'low' | 'high' | null {
-  if (!q.normalRange) return null
-  if (q.normalRange.low !== undefined && value < q.normalRange.low) return 'low'
-  if (q.normalRange.high !== undefined && value > q.normalRange.high) return 'high'
-  return null
+export function classifyRisk(value: number): RiskClass {
+  if (value <= 25) return 'Low Risk'
+  if (value <= 50) return 'Moderate Risk'
+  if (value <= 75) return 'High Risk'
+  return 'Critical Risk'
 }
 
-export interface ScoreResult {
-  total: number
-  classification: { label: string; tone: 'success' | 'warning' | 'high-risk' | 'emergency' }
-  domains: DomainScore[]
+function toneFor(classification: RiskClass): ScoreResult['classification']['tone'] {
+  if (classification === 'Low Risk') return 'success'
+  if (classification === 'Moderate Risk') return 'warning'
+  if (classification === 'High Risk') return 'high-risk'
+  if (classification === 'Critical Risk') return 'emergency'
+  return 'neutral'
 }
 
-export function classify(total: number): ScoreResult['classification'] {
-  if (total <= 25) return { label: 'Low Risk', tone: 'success' }
-  if (total <= 50) return { label: 'Moderate Risk', tone: 'warning' }
-  if (total <= 75) return { label: 'High Risk', tone: 'high-risk' }
-  return { label: 'Critical Risk', tone: 'emergency' }
+function domainSeverity(normalized: number | null): DomainScore['severity'] {
+  if (normalized === null) return 'none'
+  const percentage = normalized * 100
+  if (percentage <= 25) return 'low'
+  if (percentage <= 50) return 'moderate'
+  if (percentage <= 75) return 'high'
+  return 'critical'
 }
 
 export function computeScores(answers: Answers): ScoreResult {
-  const domainRaw: Record<string, number> = {}
-  const domainMax: Record<string, number> = {}
+  const completeness = calculateCompleteness(answers)
+  const domains = DOMAINS.map((domain): DomainScore => {
+    const questions = SCORED_QUESTIONS.filter(
+      (question) => question.domainId === domain.id && isApplicable(question, answers),
+    )
+    let obtained = 0
+    let maxApplicable = 0
+    let answered = 0
 
-  for (const section of SECTIONS) {
-    for (const q of section.questions) {
-      if (!q.domain) continue
-      const d = q.domain
-      domainMax[d] = domainMax[d] ?? 0
-      domainRaw[d] = domainRaw[d] ?? 0
-
-      if (q.type === 'multiselect') {
-        const maxSum = (q.options ?? []).reduce((a, o) => a + (o.risk ?? 0), 0)
-        domainMax[d] += Math.min(maxSum, 4)
-        const val = answers[q.id]
-        if (Array.isArray(val)) {
-          const sum = val.reduce((a, v) => a + optionRisk(q, v), 0)
-          domainRaw[d] += Math.min(sum, 4)
-        }
-      } else if (q.type === 'measurement') {
-        domainMax[d] += 3
-        const val = answers[q.id]
-        if (typeof val === 'number' && measurementOutOfRange(q, val)) {
-          domainRaw[d] += 3
-        }
-      } else if (q.options) {
-        const maxOpt = Math.max(0, ...q.options.map((o) => o.risk ?? 0))
-        domainMax[d] += maxOpt
-        const val = answers[q.id]
-        if (typeof val === 'string') domainRaw[d] += optionRisk(q, val)
-      }
+    for (const question of questions) {
+      const answer = answers[question.id]
+      if (!isAnswered(answer)) continue
+      const selected = question.options?.find((option) => option.id === answer?.selectedOptionId)
+      if (!selected || selected.points === undefined) continue
+      obtained += selected.points
+      maxApplicable += Math.max(...(question.options ?? []).map((option) => option.points ?? 0))
+      answered += 1
     }
-  }
 
-  const domains: DomainScore[] = DOMAIN_META.map((m) => {
-    const max = domainMax[m.id] || 1
-    const raw = domainRaw[m.id] || 0
-    const percent = Math.round((raw / max) * 100)
-    return { id: m.id as DomainId, label: m.label, score: raw, max, percent }
+    const normalized = maxApplicable > 0 ? obtained / maxApplicable : null
+    const weighted = normalized === null ? 0 : Math.min(domain.weight, Math.max(0, normalized * domain.weight))
+    return {
+      id: domain.id,
+      label: domain.label,
+      shortLabel: domain.shortLabel,
+      weight: domain.weight,
+      obtained,
+      maxApplicable,
+      normalized,
+      weighted,
+      answered,
+      applicable: questions.length,
+      completionPercent: questions.length ? answered / questions.length * 100 : 100,
+      severity: domainSeverity(normalized),
+    }
   })
 
-  const active = domains.filter((d) => d.max > 1)
-  const total = active.length
-    ? Math.round(active.reduce((a, d) => a + d.percent, 0) / active.length)
-    : 0
+  const rawTotal = domains.reduce((sum, domain) => sum + domain.weighted, 0)
+  const calculable = completeness.scoredPercent >= 75 && completeness.criticalComplete
+  const totalWeighted = calculable ? Math.min(100, Math.max(0, rawTotal)) : null
+  const total = totalWeighted === null ? null : halfUp(totalWeighted)
+  const label = totalWeighted === null ? 'Not calculated' : classifyRisk(totalWeighted)
 
-  return { total, classification: classify(total), domains }
-}
-
-export function computeRedFlags(answers: Answers): ActiveRedFlag[] {
-  const flags: ActiveRedFlag[] = []
-  for (const section of SECTIONS) {
-    for (const q of section.questions) {
-      if (!q.redFlag) continue
-      const val = answers[q.id]
-      let triggered = false
-      if (q.type === 'multiselect' && Array.isArray(val)) {
-        triggered = q.redFlag.when.some((w) => val.includes(w))
-      } else if (q.type === 'measurement' && typeof val === 'number') {
-        const oor = measurementOutOfRange(q, val)
-        triggered = oor !== null && q.redFlag.when.includes(oor)
-      } else if (typeof val === 'string') {
-        triggered = q.redFlag.when.includes(val)
-      }
-      if (triggered) {
-        flags.push({
-          id: `${section.id}-${q.id}`,
-          sectionId: section.id,
-          questionId: q.id,
-          severity: q.redFlag.severity,
-          trigger: q.redFlag.trigger,
-          context: q.redFlag.context,
-          action: q.redFlag.action,
-          owner: q.redFlag.owner,
-          recipients: q.redFlag.recipients,
-          responseTarget: q.redFlag.responseTarget,
-          acknowledged: false,
-        })
-      }
-    }
+  return {
+    domains,
+    totalWeighted,
+    total,
+    classification: { label, tone: toneFor(label) },
+    authoritative: completeness.resultState === 'final',
+    resultState: completeness.resultState,
+    topContributors: [...domains].sort((a, b) => b.weighted - a.weighted).slice(0, 3),
   }
-  const order = { emergency: 0, urgent: 1, priority: 2, routine: 3 }
-  return flags.sort((a, b) => order[a.severity] - order[b.severity])
 }
 
 export interface SectionProgress {
@@ -139,29 +103,23 @@ export interface SectionProgress {
 }
 
 export function sectionProgress(sectionId: string, answers: Answers, redFlags: ActiveRedFlag[]): SectionProgress {
-  const section = SECTIONS.find((s) => s.id === sectionId)!
-  const visible = visibleQuestions(section.questions, answers)
-  const answered = visible.filter((q) => isAnswered(answers[q.id])).length
-  const required = visible.filter((q) => q.required)
-  const requiredMissing = required.filter((q) => !isAnswered(answers[q.id])).length
-  const hasRedFlag = redFlags.some((f) => f.sectionId === sectionId)
-
-  let status: SectionStatus
-  if (answered === 0) status = 'not-started'
-  else if (answered === visible.length && requiredMissing === 0) status = 'completed'
-  else if (requiredMissing > 0) status = 'needs-attention'
-  else status = 'in-progress'
-
+  const section = SECTIONS.find((candidate) => candidate.id === sectionId)
+  if (!section) return { status: 'not-started', answered: 0, total: 0, requiredMissing: 0, hasRedFlag: false }
+  const visible = section.questions.filter((question) => isApplicable(question, answers))
+  const answered = visible.filter((question) => isAnswered(answers[question.id])).length
+  const requiredMissing = visible.filter((question) => question.required && !isAnswered(answers[question.id])).length
+  const hasRedFlag = redFlags.some((flag) => flag.sectionId === sectionId)
+  let status: SectionStatus = 'not-started'
+  if (answered === visible.length && requiredMissing === 0) status = 'completed'
+  else if (requiredMissing > 0 && answered > 0) status = 'needs-attention'
+  else if (answered > 0) status = 'in-progress'
   return { status, answered, total: visible.length, requiredMissing, hasRedFlag }
 }
 
-export function overallCompletion(answers: Answers): { percent: number; answered: number; total: number } {
-  let answered = 0
-  let total = 0
-  for (const section of SECTIONS) {
-    const visible = visibleQuestions(section.questions, answers)
-    total += visible.length
-    answered += visible.filter((q) => isAnswered(answers[q.id])).length
+export function overallCompletion(answers: Answers) {
+  const completeness = calculateCompleteness(answers)
+  return {
+    ...completeness,
+    percent: halfUp(completeness.overallPercent),
   }
-  return { percent: total ? Math.round((answered / total) * 100) : 0, answered, total }
 }

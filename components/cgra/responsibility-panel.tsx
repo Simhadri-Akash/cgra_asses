@@ -10,18 +10,19 @@ import {
   RESPONDENTS,
   REVIEWER,
   REVIEW_STATUS_OPTIONS,
-  SOURCE_LABELS,
 } from '@/lib/cgra/context-data'
 import { useCgra } from '@/lib/cgra/store'
 import { SectionLabel } from './primitives'
 import type { ReviewStatus } from '@/lib/cgra/types'
 
 const reviewTone: Record<ReviewStatus, string> = {
-  'not-submitted': 'bg-muted text-muted-foreground border-border',
+  draft: 'bg-muted text-muted-foreground border-border',
+  submitted: 'bg-brand-soft text-brand border-brand/25',
   'awaiting-review': 'bg-brand-soft text-brand border-brand/25',
   'under-review': 'bg-brand-soft text-brand border-brand/25',
   'clarification-requested': 'bg-warning/10 text-warning border-warning/25',
   approved: 'bg-success/10 text-success border-success/25',
+  finalized: 'bg-success/10 text-success border-success/25',
   rejected: 'bg-high-risk/10 text-high-risk border-high-risk/25',
 }
 
@@ -48,8 +49,7 @@ function Field({
 }
 
 function PanelBody() {
-  const { answers, setAnswer, reviewStatus, setReviewStatus } = useCgra()
-  const source = (answers.respondentSource as string) ?? RESPONDENTS.defaultSource
+  const { reviewStatus } = useCgra()
   const reviewLabel = REVIEW_STATUS_OPTIONS.find((o) => o.value === reviewStatus)?.label ?? ''
 
   return (
@@ -70,42 +70,17 @@ function PanelBody() {
 
       <Field icon={Users} label="Information provided by">
         <p className="font-semibold text-navy">{RESPONDENTS.primary}</p>
-        <label className="mt-2 block">
-          <span className="sr-only">Information source</span>
-          <select
-            value={source}
-            onChange={(e) => setAnswer('respondentSource', e.target.value)}
-            className="w-full rounded-lg border border-border bg-card px-2.5 py-1.5 text-xs font-medium text-navy outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring/40"
-          >
-            {SOURCE_LABELS.map((s) => (
-              <option key={s} value={s}>
-                {s}
-              </option>
-            ))}
-          </select>
-        </label>
+        <p className="mt-2 text-xs text-muted-foreground">
+          Source is retained for every response.
+        </p>
       </Field>
 
       <Field icon={UserCheck} label="Reviewed by">
         <p className="font-semibold text-navy">{REVIEWER.name}</p>
         <p className="text-xs text-muted-foreground">{REVIEWER.role}</p>
-        <label className="mt-2 block">
-          <span className="sr-only">Review status</span>
-          <select
-            value={reviewStatus}
-            onChange={(e) => setReviewStatus(e.target.value as ReviewStatus)}
-            className={cn(
-              'w-full rounded-lg border px-2.5 py-1.5 text-xs font-semibold outline-none focus-visible:ring-2 focus-visible:ring-ring/40',
-              reviewTone[reviewStatus],
-            )}
-          >
-            {REVIEW_STATUS_OPTIONS.map((o) => (
-              <option key={o.value} value={o.value} className="bg-card text-foreground">
-                {o.label}
-              </option>
-            ))}
-          </select>
-        </label>
+        <span className={cn('mt-2 inline-flex rounded-lg border px-2.5 py-1.5 text-xs font-semibold', reviewTone[reviewStatus])}>
+          {reviewLabel}
+        </span>
         <span className="sr-only">Current review status: {reviewLabel}</span>
       </Field>
     </div>
