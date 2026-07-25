@@ -1,0 +1,2210 @@
+BeFine
+
+Comprehensive Geriatric Risk Assessment
+
+Professional Baseline Assessment Form and Question Dictionary
+
+Version 2.0  |  July 2026
+
+Document owner
+
+BeFine Clinical Governance
+
+Primary users
+
+Authorized nurse, physician, physiotherapist, trained geriatric assessor
+
+Assessment stage
+
+Professional baseline and comprehensive reassessment
+
+Status
+
+Controlled draft for clinical validation and pilot testing
+
+This document is a product and clinical-governance specification. It is not a diagnostic instrument until approved, piloted and validated by BeFine’s authorized clinical leadership.
+
+
+
+Document control
+
+Field
+
+Value
+
+Document ID
+
+BF-CGRA-SPEC-002
+
+Version
+
+2.0
+
+Effective date
+
+To be assigned after approval
+
+Supersedes
+
+BeFine CGRA v1.0 outline
+
+Review cycle
+
+At least annually and after material clinical, legal or scoring changes
+
+Approvers
+
+Medical Director; Clinical Governance Lead; Product Owner; Data Protection/Security representative
+
+Change control
+
+Any scoring, threshold, red-flag or recommendation change requires a new immutable assessment-definition version.
+
+Approval record
+
+Role
+
+Name
+
+Decision
+
+Date
+
+Signature
+
+Medical Director
+
+
+
+Approve / Reject
+
+
+
+
+
+Clinical Governance Lead
+
+
+
+Approve / Reject
+
+
+
+
+
+Product Owner
+
+
+
+Approve / Reject
+
+
+
+
+
+Security / Privacy
+
+
+
+Approve / Reject
+
+
+
+
+
+Revision history
+
+Version
+
+Date
+
+Summary
+
+Owner
+
+1.0
+
+Previous
+
+Initial 17-section assessment outline.
+
+BeFine
+
+2.0
+
+July 2026
+
+Introduces operational question dictionary, normalized scoring, red-flag workflow, completeness rules, stable IDs and implementation requirements.
+
+BeFine / Product specification
+
+
+
+Contents
+
+1. Purpose, scope and exclusions
+
+2. Role in the BeFine assessment lifecycle
+
+3. Assessment principles
+
+4. Who may perform and sign off
+
+5. Assessment workflow and status model
+
+6. Score model and risk classification
+
+7. Red-flag and escalation framework
+
+8. Professional assessment form
+
+9. Question dictionary by scored domain
+
+10. Non-scored clinical measures and observations
+
+11. Output, care-plan and referral rules
+
+12. Missing data, respondent and evidence rules
+
+13. Backend data contract and versioning
+
+14. UX, accessibility and offline requirements
+
+15. Quality assurance and clinical validation
+
+Appendix A. Worked scoring example
+
+Appendix B. Minimum acceptance checklist
+
+
+
+1. Purpose, scope and exclusions
+
+PurposeProvide a structured, objective and reproducible professional assessment of an elder’s clinical risk, functional status, safety, support needs and care-coordination requirements. The result supports an individualized care plan and future outcome comparison.
+
+
+
+• This assessment is the professional baseline after preliminary screening, onboarding or a clinically significant event.
+
+• It may also be repeated as an annual comprehensive reassessment or when the care team decides that a full reassessment is required.
+
+• It creates a Clinical Risk Score, domain risk profile, red-flag register, referral list and care-plan inputs.
+
+• It must not be used as a standalone diagnosis, emergency triage service, prescription engine or automatic commercial-plan assignment mechanism.
+
+• Numeric outputs never suppress urgent findings. A red flag can override the apparent risk level and required review cadence.
+
+1.1 In scope
+
+• Member and respondent identity; consent; professional assessor details.
+
+• Medical complexity, medication safety, ADL/IADL, mobility, falls, cognition, emotional health, nutrition, sensory function, bone health, home safety, emergency readiness and healthcare utilization.
+
+• Objective measures, evidence attachments, assessor observations and professional notes.
+
+• Normalized domain scoring, total Clinical Risk Score, data-confidence status and red-flag escalation.
+
+• Care-plan needs, referrals, monitoring cadence and baseline linkage for later PCOA comparison.
+
+1.2 Out of scope
+
+• Diagnosis of dementia, depression, malnutrition, osteoporosis or any other condition.
+
+• Replacement of validated clinical instruments or local professional judgment.
+
+• Automatic emergency dispatch without verification under BeFine’s approved emergency protocol.
+
+• AI-generated score modification, red-flag suppression or unsupervised clinical decision-making.
+
+• Final package or membership purchase decisions.
+
+2. Role in the BeFine assessment lifecycle
+
+Assessment
+
+Primary purpose
+
+Typical timing
+
+Output
+
+BEIA pre-care screening
+
+Rapid dependency and preliminary risk screening
+
+Before enrollment or early onboarding
+
+Dependency profile, urgent screening findings, CGRA referral
+
+CGRA professional baseline
+
+Comprehensive professional risk and care-needs assessment
+
+After BEIA, enrollment, hospitalization or clinical referral
+
+Clinical Risk Score, domain profile, red flags and baseline care-plan inputs
+
+Weekly wellbeing check
+
+Detect change without repeating a full assessment
+
+Weekly while active care is delivered
+
+Green/Amber/Red/Emergency signal and tasks
+
+During-care review
+
+Measure progress and revise care plan
+
+Monthly or quarterly according to risk
+
+Updated domain status and plan revision
+
+Event-triggered reassessment
+
+Reassess after significant change
+
+Fall, hospitalization, new diagnosis, sudden decline or safeguarding concern
+
+Focused or full reassessment
+
+PCOA outcome assessment
+
+Compare care-period outcomes against baseline
+
+3 months, 6 months, plan closure or defined review point
+
+Outcome classification and next-plan recommendation
+
+Baseline ruleThe first clinically approved CGRA becomes the baseline for future CGRA/PCOA comparisons. Draft, incomplete or unapproved assessments cannot become the official baseline.
+
+
+
+3. Assessment principles
+
+Principle
+
+Required behavior
+
+Person-centered
+
+Record what matters to the elder, not only what is wrong. Capture goals, preferences and acceptable support.
+
+Professional accountability
+
+The authorized assessor remains accountable for observations, evidence, overrides and sign-off.
+
+Explainable scoring
+
+Every score must be traceable to versioned responses and deterministic rules.
+
+Red-flag precedence
+
+Urgent findings create actions regardless of total score.
+
+Minimum necessary data
+
+Collect only information required for assessment, care and governance.
+
+Comparable over time
+
+Stable question IDs and units must support baseline-to-follow-up comparison.
+
+No false precision
+
+When data are incomplete, the system must show provisional status and confidence instead of presenting a definitive score.
+
+Accessible delivery
+
+Support elder-friendly language, proxy respondents, local-language assistance and offline capture where required.
+
+4. Who may perform and sign off
+
+Role
+
+Allowed actions
+
+Restrictions
+
+Authorized physician
+
+Perform, review, edit before finalization, approve and document clinical override.
+
+Must record professional identity and reason for override.
+
+Authorized nurse / geriatric assessor
+
+Perform full CGRA, collect evidence, create referrals and submit for review.
+
+Cannot exceed configured scope of practice; high-severity findings require designated reviewer.
+
+Physiotherapist
+
+Complete mobility, falls, functional and home-safety sections; contribute observations.
+
+Cannot independently finalize unrelated medical sections unless separately authorized.
+
+Care manager
+
+Coordinate scheduling, prefill administrative data, track actions and view approved results.
+
+Cannot alter professional answers or clinical scores.
+
+Family / caregiver / elder
+
+Provide history, preferences and proxy responses where authorized.
+
+Cannot perform professional sign-off or change assessor observations.
+
+AI assistant
+
+Summarize, detect missing fields, draft plain-language explanations and suggest non-binding care-plan text.
+
+Cannot score independently, diagnose, suppress flags or finalize recommendations.
+
+4.1 Required sign-off fields
+
+• Assessor name and professional identifier
+
+• Role and authorization level
+
+• Assessment mode: in-person / video-assisted / hybrid
+
+• Start and completion timestamps
+
+• Respondent identity and relationship
+
+• Evidence reviewed
+
+• Clinical reviewer, when required
+
+• Finalization statement and signature/attestation
+
+5. Assessment workflow and status model
+
+1. Create assessment instance from immutable CGRA definition version.
+
+2. Confirm consent, respondent and professional authorization.
+
+3. Prefill verified member and medical data without overwriting the assessment record.
+
+4. Complete objective measures, questions, observations and attachments.
+
+5. Run deterministic validation, scoring, completeness and red-flag rules.
+
+6. Resolve missing critical data or mark the result provisional with reason.
+
+7. Create immediate escalation actions before routine care-plan recommendations.
+
+8. Submit for clinical review when policy requires it.
+
+9. Finalize and lock the assessment. Corrections create an auditable amendment, not silent edits.
+
+10. Generate baseline, care-plan inputs and comparison eligibility.
+
+Status
+
+Meaning
+
+Allowed transition
+
+DRAFT
+
+Assessment created; responses may be edited.
+
+IN_PROGRESS or CANCELLED
+
+IN_PROGRESS
+
+Professional data collection has started.
+
+SUBMITTED, CANCELLED or remains IN_PROGRESS
+
+SUBMITTED
+
+Assessor attested; awaiting review where required.
+
+APPROVED or RETURNED
+
+RETURNED
+
+Reviewer requested correction or clarification.
+
+IN_PROGRESS
+
+APPROVED
+
+Clinically approved; scores and outputs are locked.
+
+AMENDED only through controlled correction
+
+AMENDED
+
+Approved assessment corrected with reason and linked superseding record.
+
+No destructive overwrite
+
+CANCELLED
+
+Not completed; cannot contribute to baseline or outcome comparison.
+
+Terminal
+
+6. Score model and risk classification
+
+Score directionCGRA Clinical Risk Score uses a single direction: 0 means lowest identified risk and 100 means highest identified risk. Independence or positive-function measures must be converted to risk direction before aggregation.
+
+
+
+Code
+
+Scored domain
+
+Weight
+
+A
+
+Medical complexity
+
+20
+
+B
+
+Medication safety
+
+8
+
+C
+
+Functional dependency: ADL and IADL
+
+12
+
+D
+
+Mobility and falls
+
+15
+
+E
+
+Cognition and emotional health
+
+10
+
+F
+
+Nutrition and vitality
+
+10
+
+G
+
+Vision, hearing and communication
+
+5
+
+H
+
+Bone health
+
+5
+
+I
+
+Home safety
+
+7
+
+J
+
+Emergency readiness
+
+3
+
+K
+
+Healthcare utilization and coordination
+
+5
+
+
+
+Total
+
+100
+
+6.1 Normalized scoring formula
+
+Domain scoreDomain Score = (Sum of answered raw-risk points / Sum of maximum applicable raw points) x Domain Weight.
+
+
+
+Total scoreClinical Risk Score = Sum of all finalized domain scores. Retain at least one decimal place internally; display the configured rounded value together with the assessment-definition version.
+
+
+
+• Not Applicable removes the question from both numerator and denominator when allowed by the definition.
+
+• Unknown or Declined is not silently scored as zero. It reduces completeness and may block finalization for critical questions.
+
+• A domain requires the configured minimum response coverage before it can be finalized.
+
+• Clinical overrides do not rewrite responses. They add a separately visible severity or action override with reason, author and timestamp.
+
+6.2 Risk classification
+
+Score
+
+Classification
+
+Default monitoring and governance response
+
+0-25
+
+Low
+
+Preventive plan; routine follow-up; annual comprehensive review unless a red flag changes the cadence.
+
+26-50
+
+Moderate
+
+Quarterly monitoring; targeted interventions and care-plan review.
+
+51-75
+
+High
+
+Monthly monitoring; care coordinator; professional referrals and active action tracking.
+
+76-100
+
+Critical
+
+Comprehensive care plan, physician oversight and high-frequency monitoring. Emergency findings follow the emergency protocol immediately.
+
+6.3 Completeness and confidence
+
+Coverage
+
+Confidence
+
+System behavior
+
+90-100% of required scored items
+
+High
+
+May be finalized if no critical data remain unresolved.
+
+75-89%
+
+Moderate
+
+May be finalized only under policy with visible provisional/limited-data warning.
+
+<75%
+
+Low
+
+Cannot create a definitive total score; require completion or authorized exception.
+
+7. Red-flag and escalation framework
+
+Severity
+
+Meaning
+
+Minimum response
+
+Emergency
+
+Potential immediate threat to life or safety.
+
+Do not wait for form completion. Follow approved emergency protocol; record action, time and recipient.
+
+Urgent
+
+Requires prompt professional review within the configured service-level target.
+
+Create urgent task, notify responsible clinician/care manager and document verification.
+
+High priority
+
+Material risk requiring timely care-plan action.
+
+Create tracked action with owner and due date.
+
+Advisory
+
+Important but non-urgent concern.
+
+Include in care plan and review cadence.
+
+7.1 Red-flag minimum data
+
+• Triggering question or objective measure
+
+• Observed value and unit
+
+• Severity
+
+• Whether confirmed/repeated
+
+• Assessor note
+
+• Immediate action
+
+• Notified person/role
+
+• Acknowledgment status
+
+• Resolution or follow-up outcome
+
+No score cancellationA total score of 20 does not make an emergency finding low risk. The output must show both the numeric score and the highest active red-flag severity.
+
+
+
+8. Professional assessment form
+
+UseThis section defines the assessor-facing capture sequence. The question dictionary in Section 9 is the source of truth for IDs, options, points and logic.
+
+
+
+8.1 Member, assessment and respondent details
+
+Field
+
+Capture rule
+
+Member identity
+
+Member ID, full name, date of birth/age, gender where clinically relevant, city and service location.
+
+Living arrangement
+
+Alone; spouse/partner; family; assisted living; residential care; other.
+
+Assessment reason
+
+Baseline after screening; annual review; post-hospitalization; post-fall; new diagnosis; significant decline; other.
+
+Assessment mode
+
+In person; video-assisted; hybrid. Record limitations of remote observation.
+
+Respondent
+
+Self; family; relative; caregiver; mixed. Record relationship and whether the elder participated.
+
+Consent
+
+Consent basis, date/time, representative authority where applicable and privacy notice acknowledgment.
+
+Language / communication
+
+Preferred language, interpreter or communication assistance required.
+
+Assessor
+
+Name, role, professional identifier, organization and authorization.
+
+8.2 Objective measures
+
+Measure
+
+Value
+
+Unit / method
+
+Validation / escalation
+
+Blood pressure
+
+
+
+mmHg; position and arm
+
+Use clinician-approved configurable thresholds; repeat abnormal result according to protocol.
+
+Pulse
+
+
+
+beats/min
+
+Record regular/irregular when assessed; abnormal value follows configured protocol.
+
+SpO2
+
+
+
+% and device/method
+
+Original CGRA red flag: below 92%; confirm and escalate under approved protocol.
+
+Temperature
+
+
+
+C or F
+
+Use one configured unit and preserve original value.
+
+Weight
+
+
+
+kg
+
+Record measurement or stated value and source.
+
+Height
+
+
+
+cm
+
+Required for BMI where feasible.
+
+BMI
+
+
+
+kg/m2
+
+Calculated; store source values and formula version.
+
+Random blood glucose
+
+
+
+mg/dL or mmol/L
+
+Unit mandatory; threshold is clinician-configurable.
+
+Fasting blood glucose
+
+
+
+mg/dL or mmol/L
+
+Record fasting status and source.
+
+Timed Up and Go
+
+
+
+seconds
+
+Record aid used, assistance, test conditions or unable-to-perform reason.
+
+8.3 Elder priorities and assessor summary
+
+What matters most to the elder during the next 3-6 months?________________________________________________________________________________
+
+What activity or independence does the elder most want to preserve or regain?________________________________________________________________________________
+
+What is the family/caregiver’s primary concern?________________________________________________________________________________
+
+What immediate issue requires action today?________________________________________________________________________________
+
+What evidence was reviewed: prescriptions, discharge summary, test reports, medication list, prior assessments or photographs?________________________________________________________________________________
+
+What limitations affected the assessment?________________________________________________________________________________
+
+
+
+9. Question dictionary by scored domain
+
+Dictionary rulesAll IDs are stable. Options, points, applicability and red-flag rules are controlled by the assessment-definition version. Do not hard-code labels or scores only in the frontend.
+
+
+
+9.1 Domain A: Medical complexity (20 points)
+
+Configured weight: 20/100. Current maximum raw points: 27. Domain score is normalized; raw points must not be added directly to the 100-point total.
+
+ID
+
+Question / observation
+
+Response options and raw points
+
+Rules, red flags and implementation notes
+
+CGRA-A-01
+
+How many active chronic conditions require ongoing management?
+
+0 = none1 = one2 = two or three3 = four or more
+
+Required. Count confirmed active conditions; preserve the condition list separately.
+
+CGRA-A-02
+
+What is the control status of the highest-risk active condition?
+
+0 = well controlled1 = partly controlled2 = unknown / no recent review3 = poorly controlled
+
+Required when any chronic condition is present. Poor control may trigger urgent review according to condition-specific protocol.
+
+CGRA-A-03
+
+Hospital admissions during the previous 12 months
+
+0 = none1 = one2 = two3 = three or more
+
+Admission within the previous 30 days creates at least a high-priority review; unplanned recent admission may be urgent.
+
+CGRA-A-04
+
+Emergency-department visits during the previous 6 months
+
+0 = none1 = one2 = two3 = three or more
+
+Do not duplicate a single encounter as both admission and ER event without preserving linkage.
+
+CGRA-A-05
+
+Impact of chronic pain on daily activity
+
+0 = none1 = mild; little interference2 = moderate; limits some activity3 = severe; limits most activity or sleep
+
+Severe new pain, chest pain or pain with acute symptoms follows urgent/emergency protocol.
+
+CGRA-A-06
+
+Breathlessness, chest symptoms or exercise intolerance
+
+0 = none1 = occasional with heavier activity2 = frequent with ordinary activity3 = at rest or severe
+
+Breathlessness at rest, new chest pain, collapse or cyanosis = emergency protocol.
+
+CGRA-A-07
+
+Recent infection, fever or acute medical deterioration
+
+0 = none1 = resolved episode2 = current mild concern under review3 = ongoing or significant deterioration
+
+Sepsis-like symptoms, altered consciousness or rapid decline = emergency/urgent protocol.
+
+CGRA-A-08
+
+Frailty indicators observed or reported
+
+0 = none1 = one indicator2 = two indicators3 = three or more indicators
+
+Indicators may include unintentional weight loss, weakness, exhaustion, slow walking and low activity. Preserve individual indicators.
+
+CGRA-A-09
+
+Vision/hearing-related medical complications, recurrent infections or other active complications
+
+0 = none1 = one stable issue2 = multiple or partly controlled issues3 = severe, recurrent or poorly controlled issue
+
+Use only for active medical complications; sensory functional impact is scored in Domain G.
+
+
+
+9.2 Domain B: Medication safety (8 points)
+
+Configured weight: 8/100. Current maximum raw points: 18. Domain score is normalized; raw points must not be added directly to the 100-point total.
+
+ID
+
+Question / observation
+
+Response options and raw points
+
+Rules, red flags and implementation notes
+
+CGRA-B-01
+
+Number of regularly used prescription and non-prescription medicines
+
+0 = 0-31 = 4-52 = 6-93 = 10 or more
+
+Include supplements where clinically relevant. Five or more medicines triggers polypharmacy review flag.
+
+CGRA-B-02
+
+Missed, delayed or incorrectly taken doses
+
+0 = never / rare1 = monthly2 = weekly3 = daily or multiple times weekly
+
+Required. Record cause: memory, access, side effects, cost, refusal, swallowing or administration error.
+
+CGRA-B-03
+
+Level of assistance required for medication administration
+
+0 = independent and accurate1 = reminders only2 = physical preparation or supervision3 = unable / unsafe without full assistance
+
+If the elder is currently self-administering despite unsafe status, create urgent medication-safety action.
+
+CGRA-B-04
+
+Current medication list availability and reconciliation status
+
+0 = current and verified1 = available but not fully verified2 = incomplete / outdated3 = unavailable with significant uncertainty
+
+Critical for finalization when medicine use is reported. Record verification source.
+
+CGRA-B-05
+
+Medication side effects, duplication, interaction concern or recent adverse reaction
+
+0 = none known1 = possible mild concern2 = significant concern requiring review3 = recent severe reaction or high-risk error
+
+Severe allergic reaction or acute toxicity = emergency. Other score 3 = urgent pharmacist/physician review.
+
+CGRA-B-06
+
+Access to medicines and refill continuity
+
+0 = reliable1 = occasional delay2 = repeated gaps3 = currently without essential medicine
+
+Essential-medicine interruption may be urgent according to the medicine and condition.
+
+
+
+9.3 Domain C: Functional dependency: ADL and IADL (12 points)
+
+Configured weight: 12/100. Current maximum raw points: 36. Domain score is normalized; raw points must not be added directly to the 100-point total.
+
+ID
+
+Question / observation
+
+Response options and raw points
+
+Rules, red flags and implementation notes
+
+CGRA-C-01
+
+Functional ability: Bathing
+
+0 = independent and safe1 = requires supervision, cueing or minor help2 = requires substantial physical help3 = fully dependent or unable
+
+Score risk direction. Record assistive device and whether change is new. Sudden loss in two or more activities = urgent clinical review.
+
+CGRA-C-02
+
+Functional ability: Dressing
+
+0 = independent and safe1 = requires supervision, cueing or minor help2 = requires substantial physical help3 = fully dependent or unable
+
+Score risk direction. Record assistive device and whether change is new. Sudden loss in two or more activities = urgent clinical review.
+
+CGRA-C-03
+
+Functional ability: Toileting
+
+0 = independent and safe1 = requires supervision, cueing or minor help2 = requires substantial physical help3 = fully dependent or unable
+
+Score risk direction. Record assistive device and whether change is new. Sudden loss in two or more activities = urgent clinical review.
+
+CGRA-C-04
+
+Functional ability: Transferring between bed and chair
+
+0 = independent and safe1 = requires supervision, cueing or minor help2 = requires substantial physical help3 = fully dependent or unable
+
+Score risk direction. Record assistive device and whether change is new. Sudden loss in two or more activities = urgent clinical review.
+
+CGRA-C-05
+
+Functional ability: Feeding/eating
+
+0 = independent and safe1 = requires supervision, cueing or minor help2 = requires substantial physical help3 = fully dependent or unable
+
+Score risk direction. Record assistive device and whether change is new. Sudden loss in two or more activities = urgent clinical review.
+
+CGRA-C-06
+
+Functional ability: Walking inside the home
+
+0 = independent and safe1 = requires supervision, cueing or minor help2 = requires substantial physical help3 = fully dependent or unable
+
+Score risk direction. Record assistive device and whether change is new. Sudden loss in two or more activities = urgent clinical review.
+
+CGRA-C-07
+
+Functional ability: Preparing meals
+
+0 = independent and safe1 = requires supervision, cueing or minor help2 = requires substantial physical help3 = fully dependent or unable
+
+Score risk direction. Record assistive device and whether change is new. Sudden loss in two or more activities = urgent clinical review.
+
+CGRA-C-08
+
+Functional ability: Shopping for essentials
+
+0 = independent and safe1 = requires supervision, cueing or minor help2 = requires substantial physical help3 = fully dependent or unable
+
+Score risk direction. Record assistive device and whether change is new. Sudden loss in two or more activities = urgent clinical review.
+
+CGRA-C-09
+
+Functional ability: Managing finances/banking
+
+0 = independent and safe1 = requires supervision, cueing or minor help2 = requires substantial physical help3 = fully dependent or unable
+
+Score risk direction. Record assistive device and whether change is new. Sudden loss in two or more activities = urgent clinical review.
+
+CGRA-C-10
+
+Functional ability: Using phone or communication device
+
+0 = independent and safe1 = requires supervision, cueing or minor help2 = requires substantial physical help3 = fully dependent or unable
+
+Score risk direction. Record assistive device and whether change is new. Sudden loss in two or more activities = urgent clinical review.
+
+CGRA-C-11
+
+Functional ability: Transport outside the home
+
+0 = independent and safe1 = requires supervision, cueing or minor help2 = requires substantial physical help3 = fully dependent or unable
+
+Score risk direction. Record assistive device and whether change is new. Sudden loss in two or more activities = urgent clinical review.
+
+CGRA-C-12
+
+Functional ability: Housekeeping/laundry
+
+0 = independent and safe1 = requires supervision, cueing or minor help2 = requires substantial physical help3 = fully dependent or unable
+
+Score risk direction. Record assistive device and whether change is new. Sudden loss in two or more activities = urgent clinical review.
+
+
+
+9.4 Domain D: Mobility and falls (15 points)
+
+Configured weight: 15/100. Current maximum raw points: 27. Domain score is normalized; raw points must not be added directly to the 100-point total.
+
+ID
+
+Question / observation
+
+Response options and raw points
+
+Rules, red flags and implementation notes
+
+CGRA-D-01
+
+Timed Up and Go result
+
+0 = under 12 seconds1 = 12-20 seconds2 = over 20 seconds3 = unable or unsafe to perform
+
+Record seconds, aid, assistance and conditions. Unable due to acute symptoms may require urgent review.
+
+CGRA-D-02
+
+Falls during the previous 12 months
+
+0 = none1 = one2 = two3 = three or more
+
+Two or more falls = red flag. Any fall with head injury, loss of consciousness or suspected fracture follows urgent/emergency protocol.
+
+CGRA-D-03
+
+Usual walking distance
+
+0 = over 500 m1 = 100-500 m2 = under 100 m3 = unable to walk
+
+Use usual sustainable distance, not best-ever distance.
+
+CGRA-D-04
+
+Difficulty rising from a chair
+
+0 = none1 = mild / uses arms2 = requires another person or repeated attempts3 = unable
+
+Observe where safe; record if reported only.
+
+CGRA-D-05
+
+Walking aid or mobility device requirement
+
+0 = none1 = cane / occasional aid2 = walker / regular assistance3 = wheelchair, hoist or bedbound
+
+Device use alone is not a failure; score support intensity and preserve whether device is appropriate and available.
+
+CGRA-D-06
+
+Fear of falling and activity restriction
+
+0 = never1 = sometimes2 = frequently3 = avoids necessary activity because of fear
+
+Capture both fear and resulting restriction.
+
+CGRA-D-07
+
+Observed balance or gait instability
+
+0 = stable1 = mild instability2 = moderate instability / requires close supervision3 = severe instability / unsafe
+
+Severe new instability = urgent clinical review.
+
+CGRA-D-08
+
+Recent fragility fracture, hip surgery or spine surgery
+
+0 = none1 = more than 12 months ago2 = 3-12 months ago3 = within 3 months or not yet rehabilitated
+
+Recent fracture or hospitalization is a red flag; verify restrictions and rehabilitation plan.
+
+CGRA-D-09
+
+Transfer and mobility assistance availability when required
+
+0 = adequate and reliable1 = occasional gap2 = frequent gap3 = required assistance unavailable
+
+Immediate unsafe transfer situation = urgent safeguarding/care response.
+
+
+
+9.5 Domain E: Cognition and emotional health (10 points)
+
+Configured weight: 10/100. Current maximum raw points: 27. Domain score is normalized; raw points must not be added directly to the 100-point total.
+
+ID
+
+Question / observation
+
+Response options and raw points
+
+Rules, red flags and implementation notes
+
+CGRA-E-01
+
+Memory problems affecting daily life
+
+0 = none1 = mild / occasional2 = moderate / repeated3 = severe / major daily impact
+
+Screening only; not a dementia diagnosis. Record examples and duration.
+
+CGRA-E-02
+
+Disorientation, getting lost or confusion
+
+0 = never1 = rare / familiar place only2 = repeated episodes3 = frequent, unsafe or acute confusion
+
+Acute confusion or sudden change = urgent medical review.
+
+CGRA-E-03
+
+Cognitive difficulty managing medicines, appointments or finances
+
+0 = none1 = minor errors2 = needs regular help3 = unable / unsafe
+
+Potential financial exploitation or unsafe medicine use triggers separate safeguarding/medication action.
+
+CGRA-E-04
+
+Depressed mood or loss of interest
+
+0 = not present1 = occasional2 = frequent / affects function3 = persistent, severe or major impairment
+
+Use an approved validated screen where adopted. Severe concern requires professional mental-health review.
+
+CGRA-E-05
+
+Anxiety, agitation or distress
+
+0 = none1 = mild / occasional2 = frequent3 = severe, persistent or unsafe
+
+Record triggers and behavior; avoid diagnostic labels without evaluation.
+
+CGRA-E-06
+
+Loneliness or social isolation experienced by the elder
+
+0 = never / adequate connection1 = monthly or mild2 = weekly / meaningful concern3 = daily or severe isolation
+
+Separate perceived loneliness from objective visit frequency.
+
+CGRA-E-07
+
+Sleep duration and sleep-related impairment
+
+0 = restorative / 7+ hours typically1 = 6-7 hours or mild issue2 = 4-5 hours or frequent disruption3 = under 4 hours or severe impairment
+
+Record known causes, night-time urination, pain or breathing concerns.
+
+CGRA-E-08
+
+Behavioral symptoms affecting safety or care
+
+0 = none1 = occasional and manageable2 = frequent / requires structured support3 = dangerous, wandering or severe aggression
+
+Immediate danger, wandering or violent behavior = urgent/emergency safety protocol.
+
+CGRA-E-09
+
+Thoughts of self-harm, hopelessness or desire not to live
+
+0 = denied1 = unclear / unable to assess2 = passive thoughts without stated plan3 = active thoughts, plan or immediate concern
+
+Non-routine safety item. Score 2 or 3 creates urgent/emergency mental-health protocol; never rely on score alone.
+
+
+
+9.6 Domain F: Nutrition and vitality (10 points)
+
+Configured weight: 10/100. Current maximum raw points: 24. Domain score is normalized; raw points must not be added directly to the 100-point total.
+
+ID
+
+Question / observation
+
+Response options and raw points
+
+Rules, red flags and implementation notes
+
+CGRA-F-01
+
+Usual appetite and meal consumption
+
+0 = over 75% of meals1 = 50-75%2 = under 50%3 = minimal intake / unable to eat adequately
+
+Minimal intake with acute illness or dehydration signs = urgent review.
+
+CGRA-F-02
+
+Usual daily fluid intake, adjusted for prescribed restriction
+
+0 = adequate for plan1 = mildly below plan2 = clearly below plan3 = very low or dehydration concern
+
+Do not use a generic volume target when a clinician-prescribed fluid restriction applies.
+
+CGRA-F-03
+
+Unintentional weight loss during the previous 6 months
+
+0 = none1 = under 5%2 = 5-10%3 = over 10%
+
+Over 10% = red flag. Record baseline weight, current weight and source.
+
+CGRA-F-04
+
+BMI or clinician-observed body-composition concern
+
+0 = no identified concern1 = mild concern2 = moderate concern3 = severe undernutrition/obesity concern
+
+Use configured BMI bands only after clinical approval; BMI does not replace professional nutrition assessment.
+
+CGRA-F-05
+
+Protein-rich food intake
+
+0 = daily / according to plan1 = 3-5 times weekly2 = fewer than 3 times weekly3 = rarely / unable to meet need
+
+Adjust for renal or other prescribed dietary restrictions.
+
+CGRA-F-06
+
+Difficulty chewing or swallowing
+
+0 = none1 = occasional mild difficulty2 = frequent difficulty / modified diet3 = choking, aspiration concern or unable to swallow safely
+
+Choking or aspiration concern = urgent/emergency protocol.
+
+CGRA-F-07
+
+Fatigue, weakness or reduced vitality
+
+0 = none1 = mild2 = moderate / limits activity3 = severe / major decline
+
+Sudden severe weakness = urgent medical review.
+
+CGRA-F-08
+
+Reliable access to appropriate meals
+
+0 = reliable1 = occasional difficulty2 = repeated difficulty3 = no reliable meal access
+
+Score 3 creates high-priority social/care action; possible neglect triggers safeguarding review.
+
+
+
+9.7 Domain G: Vision, hearing and communication (5 points)
+
+Configured weight: 5/100. Current maximum raw points: 12. Domain score is normalized; raw points must not be added directly to the 100-point total.
+
+ID
+
+Question / observation
+
+Response options and raw points
+
+Rules, red flags and implementation notes
+
+CGRA-G-01
+
+Vision difficulty with usual correction
+
+0 = none1 = mild2 = moderate3 = severe / functionally blind
+
+Record corrective device and last review where known.
+
+CGRA-G-02
+
+Hearing difficulty with usual correction
+
+0 = none1 = mild2 = moderate3 = severe / functionally deaf
+
+Record hearing-aid availability and function.
+
+CGRA-G-03
+
+Availability and suitability of glasses, hearing aids or communication supports
+
+0 = available and suitable1 = minor issue2 = significant gap3 = required support unavailable
+
+Device maintenance and battery/access issues should create practical care actions.
+
+CGRA-G-04
+
+Communication impact on consent, safety or care participation
+
+0 = none1 = mild2 = frequent difficulty3 = severe barrier
+
+Provide interpreter/communication assistance; do not treat communication difficulty as lack of capacity.
+
+
+
+9.8 Domain H: Bone health (5 points)
+
+Configured weight: 5/100. Current maximum raw points: 15. Domain score is normalized; raw points must not be added directly to the 100-point total.
+
+ID
+
+Question / observation
+
+Response options and raw points
+
+Rules, red flags and implementation notes
+
+CGRA-H-01
+
+Most recent bone-density status where available
+
+0 = normal1 = osteopenia2 = osteoporosis3 = severe/high-risk result or clinically significant unknown
+
+Not Applicable may be allowed when no test is clinically indicated; unknown is not automatically zero.
+
+CGRA-H-02
+
+Vitamin D status where available
+
+0 = above 30 ng/mL1 = 20-30 ng/mL2 = below 20 ng/mL3 = severe deficiency / clinician concern
+
+Preserve value, unit, date and source. Allow Not Applicable if not ordered.
+
+CGRA-H-03
+
+Previous fragility fracture
+
+0 = none1 = over 12 months ago2 = 3-12 months ago3 = within 3 months / multiple fractures
+
+Recent fragility fracture = red flag and rehabilitation/fall-prevention action.
+
+CGRA-H-04
+
+Bone-health treatment and adherence when prescribed
+
+0 = appropriate and adherent1 = minor gap2 = significant gap / overdue review3 = prescribed but not taken or treatment unavailable
+
+Not Applicable when no treatment has been prescribed and reviewer agrees.
+
+CGRA-H-05
+
+Additional bone-risk indicators
+
+0 = none1 = one2 = two3 = three or more
+
+Examples: recurrent falls, low weight, steroid exposure, immobility or prior fracture. Preserve selected indicators.
+
+
+
+9.9 Domain I: Home safety (7 points)
+
+Configured weight: 7/100. Current maximum raw points: 24. Domain score is normalized; raw points must not be added directly to the 100-point total.
+
+ID
+
+Question / observation
+
+Response options and raw points
+
+Rules, red flags and implementation notes
+
+CGRA-I-01
+
+Number of identified environmental hazards
+
+0 = 0-11 = 2-32 = 4-53 = 6 or more
+
+Hazards include slippery floors, clutter, loose rugs, uneven flooring, poor lighting and exposed wiring.
+
+CGRA-I-02
+
+Bathroom safety
+
+0 = safe / appropriate supports1 = minor gaps2 = unsafe setup3 = immediate high-risk hazard
+
+Immediate fall/electrical hazard = urgent corrective action.
+
+CGRA-I-03
+
+Lighting and clear pathways
+
+0 = adequate1 = minor issue2 = multiple issues3 = severe obstruction or darkness
+
+Photographic evidence only with consent and policy.
+
+CGRA-I-04
+
+Stairs, railings and level changes
+
+0 = safe / not present1 = partial support2 = unsafe3 = inaccessible or immediate hazard
+
+Not Applicable allowed where no stairs/level changes exist.
+
+CGRA-I-05
+
+Grab bars, anti-slip surfaces and mobility supports
+
+0 = adequate1 = partly adequate2 = absent where needed3 = urgently required
+
+Generate home-modification recommendation when score 2 or 3.
+
+CGRA-I-06
+
+Emergency bell, phone or alert access throughout the home
+
+0 = reliably accessible1 = usually accessible2 = limited access3 = unavailable
+
+Elder living alone with score 3 = urgent care-plan action.
+
+CGRA-I-07
+
+Fire, smoke, gas and electrical safety
+
+0 = no concern identified1 = minor issue2 = significant concern3 = imminent hazard
+
+Imminent hazard = emergency/safeguarding response; do not wait for final score.
+
+CGRA-I-08
+
+Home accessibility for current mobility level
+
+0 = suitable1 = minor barriers2 = major barriers3 = elder cannot move safely within essential areas
+
+Score 3 = urgent occupational/home-safety action.
+
+
+
+9.10 Domain J: Emergency readiness (3 points)
+
+Configured weight: 3/100. Current maximum raw points: 15. Domain score is normalized; raw points must not be added directly to the 100-point total.
+
+ID
+
+Question / observation
+
+Response options and raw points
+
+Rules, red flags and implementation notes
+
+CGRA-J-01
+
+Current medical records and key diagnoses available in an emergency
+
+0 = current and accessible1 = partly available2 = unavailable3 = unknown and no reliable source
+
+Create documentation task for score 2 or 3.
+
+CGRA-J-02
+
+Current medication and allergy list available
+
+0 = current and accessible1 = partly available2 = unavailable3 = unknown with medicine use reported
+
+Potential severe allergy history without documentation = urgent medication-safety action.
+
+CGRA-J-03
+
+Emergency contact response time
+
+0 = under 30 minutes1 = 30-60 minutes2 = over 60 minutes3 = no reliable contact
+
+Record primary and backup contacts. Living alone with no contact = high priority.
+
+CGRA-J-04
+
+Ambulance and hospital access
+
+0 = reliable and known1 = variable but available2 = limited access3 = unavailable / no plan
+
+Capture location-specific plan and preferred facility where appropriate.
+
+CGRA-J-05
+
+Insurance, payment or authorization readiness for emergency care
+
+0 = ready1 = partial / needs update2 = no readiness3 = unknown and no responsible person identified
+
+Financial readiness never delays emergency care; this item drives administrative planning only.
+
+
+
+9.11 Domain K: Healthcare utilization and coordination (5 points)
+
+Configured weight: 5/100. Current maximum raw points: 18. Domain score is normalized; raw points must not be added directly to the 100-point total.
+
+ID
+
+Question / observation
+
+Response options and raw points
+
+Rules, red flags and implementation notes
+
+CGRA-K-01
+
+Unplanned urgent doctor contacts during the previous 6 months
+
+0 = none1 = one2 = two or three3 = four or more
+
+Use unplanned/urgent contacts; routine preventive visits do not increase risk.
+
+CGRA-K-02
+
+Missed or delayed appointments and investigations
+
+0 = none1 = occasional2 = repeated3 = essential follow-up currently missed
+
+Record cause: transport, cost, cognition, access, refusal or coordination failure.
+
+CGRA-K-03
+
+Continuity and coordination across providers
+
+0 = coordinated / clear lead clinician1 = minor gaps2 = fragmented care3 = no regular clinician or conflicting plans
+
+Generate care-coordination task for score 2 or 3.
+
+CGRA-K-04
+
+Adherence to recommended professional follow-up
+
+0 = complete1 = minor delay2 = frequent delay3 = not followed / unknown despite high need
+
+Do not treat informed refusal as non-adherence without recording preference and discussion.
+
+CGRA-K-05
+
+Required monitoring and diagnostics are current
+
+0 = current1 = one item due2 = multiple overdue3 = unknown / no monitoring despite known need
+
+Create specific diagnostic tasks rather than generic recommendation.
+
+CGRA-K-06
+
+Current care intensity matches assessed need
+
+0 = appropriate1 = minor gap2 = significant unmet need3 = unsafe mismatch / no support
+
+Unsafe unmet need = urgent care-management action.
+
+
+
+10. Non-scored clinical measures and observations
+
+Why non-scored?Some information is clinically essential but should not mechanically increase the total score. It may instead trigger a red flag, qualify a response, support a referral or improve future comparison.
+
+
+
+Data group
+
+Examples
+
+How used
+
+Vital signs and measurements
+
+Blood pressure, pulse, SpO2, temperature, weight, height, BMI and glucose.
+
+Stored with units, method, date/time and source; evaluated by configurable threshold rules.
+
+Disease register
+
+Condition, duration, control status, treating clinician and evidence.
+
+Supports Medical Complexity responses and care-plan referrals.
+
+Medication register
+
+Name, dose, route, schedule, indication, prescriber, last reconciliation.
+
+Supports medication-safety scoring and reconciliation.
+
+Care needs
+
+Doctor, nurse, physiotherapy, nutrition, mental wellness and caregiver frequency.
+
+Creates service recommendations; not automatically scored.
+
+Technology readiness
+
+Smartphone, WhatsApp, video calls, internet and wearable readiness.
+
+Chooses communication/service-delivery method; never raises clinical risk solely because technology is unavailable.
+
+Continence details
+
+Urinary/stool incontinence, catheter and night-time urination.
+
+Feeds functional, medical and care-plan actions; use approved question mapping rather than hidden duplicate scoring.
+
+Elder priorities
+
+Goals, preferences, routines, cultural needs and unacceptable interventions.
+
+Shapes the personalized plan and shared decision-making.
+
+Evidence
+
+Reports, discharge summary, prescription, images and prior assessments.
+
+Improves verification; access controlled and auditable.
+
+10.1 Safeguarding screen
+
+Question
+
+Response
+
+Action
+
+Does the elder feel safe at home and with people providing care?
+
+Yes / No / Unclear / Unable to assess
+
+No or credible concern creates safeguarding workflow; do not expose the answer to a suspected perpetrator.
+
+Any signs or reports of neglect, abuse, coercion or financial exploitation?
+
+None / Suspected / Disclosed / Immediate danger
+
+Suspected/disclosed concern follows approved safeguarding protocol; immediate danger follows emergency protocol.
+
+Is essential food, medicine, hygiene or mobility assistance being withheld?
+
+No / Sometimes / Repeated / Current severe concern
+
+Repeated/current concern requires urgent safeguarding and care response.
+
+11. Output, care-plan and referral rules
+
+Output component
+
+Required content
+
+Clinical Risk Score
+
+Total score, classification, definition version, completeness and confidence.
+
+Domain profile
+
+Weighted score and severity for every domain; unanswered coverage visible.
+
+Red-flag register
+
+Highest severity, active triggers, actions, owners, due dates and acknowledgment.
+
+Key strengths
+
+Domains or capabilities that support independence and care delivery.
+
+Priority needs
+
+Top clinically relevant needs, not merely the highest numeric items.
+
+Referrals
+
+Specific service, reason, urgency, responsible owner and target date.
+
+Care-plan inputs
+
+Goals, interventions, frequency, monitoring measure and review date.
+
+Family-friendly summary
+
+Plain-language explanation of findings, limitations and next steps; no unsupported diagnosis.
+
+Baseline link
+
+Approved assessment ID and date used for later outcome comparison.
+
+11.1 Domain-to-action guidance
+
+Domain finding
+
+Typical non-binding action categories
+
+Medical complexity
+
+Physician review, chronic-disease monitoring, diagnostics, discharge follow-up.
+
+Medication safety
+
+Medication reconciliation, pharmacist/physician review, reminder or administration support.
+
+Functional dependency
+
+Caregiver support, occupational therapy, adaptive equipment and ADL assistance.
+
+Mobility/falls
+
+Physiotherapy, fall-prevention plan, walking-aid review and home modification.
+
+Cognition/emotional health
+
+Clinical cognitive review, mental-wellness referral, routine support and safety planning.
+
+Nutrition/vitality
+
+Nutrition review, meal support, swallowing assessment and hydration plan.
+
+Vision/hearing
+
+Eye/hearing review, device support and communication accommodations.
+
+Bone health
+
+Bone-health review, fracture prevention and rehabilitation follow-up.
+
+Home safety
+
+Home-safety visit, repairs, grab bars, lighting and emergency alert access.
+
+Emergency readiness
+
+Emergency dossier, contacts, ambulance plan and records accessibility.
+
+Utilization/coordination
+
+Care manager, appointment tracking, provider communication and overdue diagnostics.
+
+Commercial-plan boundaryThe system may show eligible service configurations after clinical needs are identified. It must not present the numeric risk score as an automatic purchase decision.
+
+
+
+12. Missing data, respondent and evidence rules
+
+Response state
+
+Scoring behavior
+
+Required display
+
+Answered
+
+Use configured raw points.
+
+Response, source and timestamp.
+
+Not Applicable
+
+Exclude from numerator and denominator only when allowed.
+
+Reason and rule authorizing N/A.
+
+Unknown
+
+Do not score as zero; reduce completeness.
+
+Visible unknown status and verification task where needed.
+
+Declined
+
+Do not score as zero; reduce completeness.
+
+Record that the person declined without coercive detail.
+
+Unable to assess
+
+Do not score as zero.
+
+Reason: remote limitation, acute condition, communication barrier or other.
+
+Prefilled / imported
+
+Not final until assessor verifies.
+
+Source, import time and verification status.
+
+12.1 Respondent reliability
+
+• Record whether each response came from the elder, family, caregiver, records, assessor observation or multiple sources.
+
+• Disagreement between elder and proxy must be preserved, not silently replaced.
+
+• Objective measurement and professional observation are distinct from self-report.
+
+• When cognitive or communication concerns exist, support participation before relying only on a proxy.
+
+• Potential coercion, unsafe disclosure or suspected abuse requires confidential handling under safeguarding policy.
+
+13. Backend data contract and versioning
+
+Entity
+
+Minimum responsibility
+
+AssessmentDefinition
+
+Key, name, version, lifecycle state, effective dates and approval metadata.
+
+AssessmentDomain
+
+Stable code, label, weight, display order and coverage rule.
+
+AssessmentQuestion
+
+Stable question ID, response type, required status, applicability and help text.
+
+AssessmentOption
+
+Option key, label, raw points, display order and coded meaning.
+
+ScoringRule
+
+Formula, maximum raw points, normalization and rounding.
+
+RedFlagRule
+
+Condition, severity, verification instruction, action template and notification policy.
+
+AssessmentInstance
+
+Member, definition version, purpose, status, baseline link, assessor and timestamps.
+
+AssessmentResponse
+
+Question ID, selected option/value, unit, source, respondent and evidence link.
+
+DomainScore
+
+Raw achieved, raw applicable maximum, weighted score, coverage and confidence.
+
+AssessmentRedFlag
+
+Trigger, severity, status, owner, acknowledgment and resolution.
+
+ClinicalOverride
+
+Original output, override, reason, professional, timestamp and reviewer.
+
+AssessmentAmendment
+
+Superseded record, correction reason, changed fields and approver.
+
+13.1 Processing sequence
+
+1. Load immutable definition and eligible questions.
+
+2. Validate authorization, consent and applicability.
+
+3. Save responses with source and units.
+
+4. Evaluate red flags immediately on each response.
+
+5. Calculate raw and normalized domain scores.
+
+6. Calculate total score, classification, coverage and confidence.
+
+7. Generate referral and care-plan candidates.
+
+8. Require professional review/attestation according to policy.
+
+9. Lock approved result and publish events for care plan, notifications and outcome baseline.
+
+13.2 Example response payload
+
+{  "assessmentId": "...",  "definitionVersion": "CGRA-2.0",  "questionId": "CGRA-D-02",  "response": { "optionKey": "TWO_FALLS", "rawPoints": 2 },  "source": "ELDER_AND_FAMILY",  "observedAt": "2026-07-24T10:30:00+05:30",  "evidenceIds": [],  "assessorNote": "Two falls; one required clinic review"}
+
+14. UX, accessibility and offline requirements
+
+• Use a domain navigator with completion, unresolved red flags and required-field status.
+
+• Show one question group at a time; avoid a single overwhelming page.
+
+• Always display units beside numeric inputs and preserve original measurement values.
+
+• Red flags must be visible, actionable and impossible to dismiss without a reason and authorized role.
+
+• Use large touch targets, readable typography, keyboard navigation and screen-reader labels.
+
+• Allow save-and-resume, offline capture and conflict-safe synchronization where service conditions require it.
+
+• Do not show raw point values to elders/families during capture unless product and clinical governance approve the presentation.
+
+• Provide local-language labels while storing stable coded values.
+
+• Generate an assessor view, clinical reviewer view and family-friendly summary view from the same approved data.
+
+• Prevent accidental finalization when required data or active emergency actions remain unresolved.
+
+15. Quality assurance and clinical validation
+
+Validation layer
+
+Minimum tests
+
+Content review
+
+Every question is clinically relevant, understandable, non-duplicative and assigned to the correct domain.
+
+Scoring review
+
+Weights total 100; every option has a valid point; normalization handles N/A; rounding is deterministic.
+
+Red-flag review
+
+Every trigger has severity, action, owner and timing; emergency rules do not depend on finalization.
+
+Workflow test
+
+Draft, return, approve, amend and cancel behavior is auditable and role-restricted.
+
+Comparison test
+
+Stable IDs, units and versions support future baseline comparison.
+
+Usability pilot
+
+Assessors complete the form accurately without excessive time or confusion.
+
+Inter-rater reliability
+
+Different trained assessors produce acceptably consistent results on the same cases.
+
+Outcome validity
+
+Risk levels and domain results are compared with professional judgment and observed care needs.
+
+Safety review
+
+False negatives, false positives, alert fatigue and missed escalation pathways are evaluated.
+
+Security/privacy
+
+Least privilege, consent, audit, encryption, retention and sensitive safeguarding access are tested.
+
+15.1 Go-live gates
+
+• Medical Director approves every question, option, weight, threshold and red-flag action.
+
+• Pilot cases cover low, moderate, high and critical risk plus missing-data and proxy scenarios.
+
+• No emergency trigger can be hidden by a low total score.
+
+• Backend recomputation matches approved reference calculations.
+
+• Frontend and exported reports show definition version and confidence.
+
+• All role permissions and audit events pass testing.
+
+• Assessor training, escalation contacts and downtime procedure are published.
+
+• Clinical governance defines the review date and post-launch monitoring owner.
+
+Appendix A. Worked scoring example
+
+Illustrative onlyThis example demonstrates the formula; it does not validate the clinical weights.
+
+
+
+Domain
+
+Weight
+
+Answered raw
+
+Applicable max raw
+
+Weighted score
+
+Medical complexity
+
+20
+
+12
+
+27
+
+8.9
+
+Medication safety
+
+8
+
+8
+
+18
+
+3.6
+
+Functional dependency
+
+12
+
+17
+
+36
+
+5.7
+
+Mobility and falls
+
+15
+
+14
+
+27
+
+7.8
+
+Cognition/emotional
+
+10
+
+10
+
+27
+
+3.7
+
+Nutrition/vitality
+
+10
+
+9
+
+24
+
+3.8
+
+Vision/hearing
+
+5
+
+4
+
+12
+
+1.7
+
+Bone health
+
+5
+
+5
+
+15
+
+1.7
+
+Home safety
+
+7
+
+8
+
+24
+
+2.3
+
+Emergency readiness
+
+3
+
+3
+
+15
+
+0.6
+
+Utilization/coordination
+
+5
+
+7
+
+18
+
+1.9
+
+
+
+
+
+
+
+
+
+Total = 41.7
+
+• Displayed Clinical Risk Score: 42/100 - Moderate Risk.
+
+• Active red flag: two falls in the previous 12 months. This remains prominently visible and creates a falls-review action despite the Moderate total score.
+
+• Completeness: 94%; confidence: High.
+
+• Recommended outputs: physiotherapy/falls review, home-safety action and medication reconciliation.
+
+Appendix B. Minimum acceptance checklist
+
+☐ Definition version is immutable after approval.
+
+☐ All domain weights total exactly 100.
+
+☐ Every scored question has a stable ID, options, raw points and applicability rule.
+
+☐ Positive-function questions are converted to risk direction.
+
+☐ Unknown, Declined and Unable to Assess are not scored as zero.
+
+☐ Every objective measure requires a unit and source.
+
+☐ Red flags run immediately and independently of the total score.
+
+☐ Every escalation has an owner, due date and acknowledgment trail.
+
+☐ Only authorized professionals can finalize or override clinical outputs.
+
+☐ Approved baseline is linked for future PCOA comparison.
+
+☐ Technology readiness and satisfaction do not inflate clinical risk.
+
+☐ Family-friendly outputs contain no unsupported diagnosis.
+
+☐ Amendments preserve the original approved record.
+
+☐ Pilot validation and assessor training are complete.
+
+☐ Clinical governance review date is configured.
+
+Final governance statement
+
+Controlled clinical specificationThis document defines the intended BeFine CGRA product behavior. Exact clinical thresholds, scoring weights, red-flag actions and recommendation pathways must be approved by qualified BeFine clinical leadership and validated before use with real members.
+
+
+

@@ -1,0 +1,3178 @@
+BeFine
+
+MASTER ASSESSMENT TECHNICALIMPLEMENTATION SPECIFICATION
+
+Database Architecture, Versioned Question Definitions, APIs, Scoring and Red-Flag Engines, Permissions, Alerts, Audit and End-to-End Testing
+
+Version 1.0 | 24 July 2026
+
+Primary implementation decisionAssessment definitions are immutable, versioned configuration. Assessment instances store exactly which definition version, scoring rules and red-flag rules were used. Published clinical logic is never edited in place.
+
+
+
+Prepared for BeFine Elder Care PlatformBackend • Frontend • Clinical Governance • Care Operations • Quality • Security • Data • DevOps
+
+
+
+Document Control
+
+Document field
+
+Value
+
+Document ID
+
+BF-ASSESS-TECH-001
+
+Version
+
+1.0
+
+Status
+
+Implementation baseline for multidisciplinary review and engineering execution
+
+Primary purpose
+
+Translate the approved BeFine assessment architecture, scoring rules, forms, SOPs and referral matrix into a secure, versioned and testable software design.
+
+Prepared for
+
+BeFine Elder Care Platform
+
+System context
+
+Node.js + TypeScript + Express.js backend, PostgreSQL, Prisma ORM, Redis, background jobs and React-based role dashboards.
+
+Primary owners
+
+Backend Engineering, Product Architecture, Clinical Governance, Security, Quality Engineering and DevOps
+
+Effective date
+
+After approval of clinical logic, data protection controls, security model, test evidence and production release checklist
+
+Supersedes
+
+New document
+
+Normative source documents
+
+Unified Assessment Architecture v1.0; Unified Scoring/Red-Flag/Outcome v1.0; BEIA v2.0; CGRA v2.0; Weekly Monitoring v1.0; During-care Review v1.0; Event-triggered Review v1.0; Post-care Outcome v1.0; Annual Reassessment v1.0; Care-plan Referral Matrix v1.0; Assessor SOP v1.0.
+
+
+
+Required Approvals
+
+Approver
+
+Approval responsibility
+
+Chief/Lead Architect
+
+Service boundaries, data architecture, versioning model, reliability and integration design.
+
+Backend Engineering Lead
+
+Prisma schema, APIs, transactions, jobs, idempotency, validation, testing and migration plan.
+
+Frontend Engineering Lead
+
+Definition-driven forms, offline drafts, accessibility, role-specific views and error recovery.
+
+Medical Director / Clinical Lead
+
+Scoring configuration, red-flag rules, permitted overrides, professional sign-off and clinical output wording.
+
+Data Protection / Legal
+
+Consent evidence, proxy authority, restricted data, retention, sharing, exports and deletion/legal-hold rules.
+
+Security Lead
+
+Authentication, authorization, encryption, audit, secrets, threat controls and incident response.
+
+Quality Engineering Lead
+
+Automated tests, golden datasets, UAT traceability, performance and production release evidence.
+
+DevOps / SRE Lead
+
+Environments, deployments, observability, queues, backups, disaster recovery and rollback.
+
+Care Operations Lead
+
+Task ownership, SLA behavior, notification routing, alert closure and operational usability.
+
+
+
+Clinical configuration warningAll weights, thresholds, classification bands, timing targets and referral rules in software must remain configuration-controlled and clinically approved. Engineers must not invent or silently adjust clinical logic during implementation.
+
+
+
+Contents
+
+1. Executive Architecture Decisions
+
+2. Scope, Non-goals and Design Principles
+
+3. Target Technology Stack and Service Boundaries
+
+4. Assessment Domain Model
+
+5. Database Architecture and Entity Catalogue
+
+6. Database Constraints, Indexes and Retention
+
+7. Assessment Definition and Publication Lifecycle
+
+8. Versioned JSON Definition Contract
+
+9. Runtime Assessment State Machine
+
+10. API Conventions and Security
+
+11. Assessment Definition APIs
+
+12. Assessment Instance and Response APIs
+
+13. Submission and Calculation Pipeline
+
+14. Scoring Engine
+
+15. Red-flag and Safeguarding Engine
+
+16. Weekly Signal and Trend Engine
+
+17. Outcome Comparison Engine
+
+18. Recommendation, Care-plan and Referral Engine
+
+19. Alert, Task and Notification Orchestration
+
+20. Roles, Permissions and Field-level Access
+
+21. Consent, Proxy, Sign-off and Override Controls
+
+22. Offline Drafts, Synchronization and Concurrency
+
+23. Event-driven Integrations and Background Jobs
+
+24. Caching, Performance and Scalability
+
+25. Validation, Error Model and Safe Failure Modes
+
+26. Audit, Security, Privacy and Data Governance
+
+27. Observability, Operations and Disaster Recovery
+
+28. Testing Strategy and Golden Datasets
+
+29. End-to-End UAT Catalogue
+
+30. Implementation Roadmap and Migration Plan
+
+31. Definition of Done and Release Gates
+
+Appendix A. Example Assessment Definition JSON
+
+Appendix B. Example Submission and Result Payloads
+
+Appendix C. Prisma Schema Starter
+
+Appendix D. Enum and Status Catalogue
+
+Appendix E. API Endpoint Catalogue
+
+Appendix F. Seed and Configuration Manifest
+
+Appendix G. Requirement Traceability Matrix
+
+
+
+1. Executive Architecture Decisions
+
+Decision
+
+Required implementation
+
+Definition-driven forms
+
+Frontend forms are rendered from published assessment-definition JSON; questions are not hard-coded separately per page.
+
+Immutable versions
+
+A published definition version, score rule or red-flag rule is immutable. Changes create a new version.
+
+Evidence-preserving calculation
+
+Responses, measurements, score trace, triggered rules and resulting alerts are stored separately so every result is explainable.
+
+Separate score families
+
+BEIA Dependency Score and CGRA Clinical Risk Score remain separate. Weekly monitoring uses Green/Amber/Red/Emergency rather than a synthetic 0-100 score.
+
+Red flags override totals
+
+Red-flag action is evaluated independently and can escalate any assessment regardless of total score.
+
+Transactional submission
+
+Final submission, scoring, red-flag evaluation, result creation and outbox events occur atomically.
+
+Human-controlled clinical actions
+
+AI may summarize or draft; deterministic rules calculate scores and flags. Clinical sign-off and override remain human-authorized.
+
+Closed-loop alerts
+
+Every actionable alert has severity, owner, acknowledgment deadline, action evidence, resolution and audit history.
+
+Least-privilege access
+
+Role, organization, assignment, relationship, consent and field sensitivity all participate in authorization.
+
+Comparison safety
+
+Longitudinal comparisons require compatible versions or an approved mapping; incompatible results are labelled and not numerically merged.
+
+Offline-safe capture
+
+Drafts can be recorded offline with conflict detection, but emergency guidance must not depend on successful synchronization.
+
+No destructive corrections
+
+Submitted clinical records are corrected through addenda or superseding versions; original data is retained.
+
+
+
+Recommended deployment shapeBegin as a modular monolith with clear assessment, alert, care-plan, notification and audit modules inside one Node.js service and PostgreSQL database. Extract services only after scale or organizational ownership justifies the operational cost.
+
+
+
+2. Scope, Non-goals and Design Principles
+
+2.1 In scope
+
+• Versioned assessment definitions and question dictionaries.
+
+• BEIA, CGRA, weekly, during-care, event-triggered, post-care and annual assessment instances.
+
+• Draft/autosave, validation, submission, scoring, red flags, comparisons, recommendations, alerts and reports.
+
+• Consent, respondent, proxy, assessor, clinical sign-off, correction, override and audit records.
+
+• Integration with elder profiles, care plans, referrals, service visits, notifications and dashboards.
+
+• Backend APIs, database design, rules engine, background jobs, permissions, observability, test strategy and release gates.
+
+2.2 Non-goals
+
+• Diagnosis, prescribing or autonomous clinical decision-making.
+
+• Replacing emergency services or professional judgment.
+
+• Hard-coding final clinical thresholds before governance approval.
+
+• Using a language model to calculate scores, suppress alerts or approve closure.
+
+• Combining dependency, clinical risk, satisfaction and service utilization into one opaque score.
+
+• Implementing smart-ring ingestion in this release; the design remains extensible for future device measurements.
+
+2.3 Design principles
+
+Principle
+
+Engineering interpretation
+
+Safety
+
+Emergency and red-flag workflows fail visibly and conservatively; no silent drop of alerts.
+
+Explainability
+
+Every score and recommendation links to responses, rule IDs, definition versions and calculation trace.
+
+Configurability
+
+Clinical logic is configuration with review, approval, effective dates and rollback—not source-code constants.
+
+Data minimization
+
+Collect only required data and separate restricted safeguarding/mental-health content.
+
+Accessibility
+
+Definition metadata supports plain language, translation, read-aloud, large controls and proxy/source capture.
+
+Reliability
+
+Use transactions, idempotency keys, outbox events, retries and dead-letter handling.
+
+Auditability
+
+All sensitive reads and writes are attributable and time-stamped.
+
+Interoperability
+
+Use stable identifiers, typed APIs and export-friendly JSON; avoid UI-specific storage.
+
+Testability
+
+Rules run against versioned golden cases with deterministic outputs.
+
+Evolution
+
+Schema supports new assessment types and versions without rewriting historical records.
+
+
+
+3. Target Technology Stack and Service Boundaries
+
+Layer
+
+Recommended technology
+
+Responsibility
+
+API runtime
+
+Node.js LTS + TypeScript + Express.js
+
+HTTP APIs, middleware, orchestration and module boundaries.
+
+Validation
+
+Zod
+
+Request, definition JSON and configuration validation with typed error output.
+
+Database
+
+PostgreSQL
+
+Transactional clinical records, definitions, scores, alerts, care-plan links and audit metadata.
+
+ORM / migrations
+
+Prisma ORM
+
+Typed data access, migrations, transaction boundaries and seed support.
+
+Cache / coordination
+
+Redis
+
+Short-lived definition cache, rate limits, job coordination and distributed locks where required.
+
+Background work
+
+BullMQ or equivalent Redis-backed queue
+
+Notifications, reminders, reports, retries, SLA sweeps and non-transactional integrations.
+
+Logging
+
+Pino / pino-http
+
+Structured application and request logs with correlation IDs and sensitive-data redaction.
+
+Authentication
+
+JWT access token + secure HTTP-only refresh session
+
+Identity and session lifecycle; authorization remains server-side.
+
+Object storage
+
+S3-compatible encrypted storage
+
+Attachments, evidence, generated reports and export files; store metadata in PostgreSQL.
+
+Frontend
+
+React + TypeScript
+
+Definition-driven form runner, dashboards, offline drafts and role-specific workflows.
+
+Testing
+
+Vitest/Jest, Supertest, Testcontainers, Playwright
+
+Unit, integration, contract, database and end-to-end test automation.
+
+CI/CD
+
+Container-based pipeline
+
+Lint, type-check, tests, migrations, security scans, deployment and rollback.
+
+
+
+3.1 Backend module boundaries
+
+Module
+
+Owns
+
+May call
+
+identity-access
+
+Users, roles, permissions, sessions, organization membership
+
+Profile, assignment and audit services.
+
+member-profile
+
+Elder/client profile, relationships, emergency contacts
+
+Consent, assessment and care-plan modules.
+
+assessment-definition
+
+Definitions, versions, domains, questions and rule publication
+
+Governance approvals and audit.
+
+assessment-runtime
+
+Instances, responses, measurements, submission and result retrieval
+
+Scoring, red-flag, comparison and outbox.
+
+scoring-rules
+
+Deterministic score calculation and trace
+
+Published configuration only.
+
+safety-alerts
+
+Red flags, alerts, acknowledgment, escalation and closure
+
+Notifications, tasks, incidents and audit.
+
+care-planning
+
+Recommendations, goals, care plans and plan versions
+
+Referral and service modules.
+
+referrals-services
+
+Professional referrals, service orders and delivery status
+
+Care plans, provider network and notifications.
+
+notifications
+
+Templates, delivery attempts and preferences
+
+Email/SMS/push/WhatsApp adapters where approved.
+
+reporting
+
+Member, family, professional and operations reports
+
+Read models and export service.
+
+audit-governance
+
+Audit events, approvals, overrides and access logs
+
+All modules emit auditable events.
+
+
+
+
+
+4. Assessment Domain Model
+
+Two-layer modelA definition describes what may be asked and how it is interpreted. An assessment instance records what happened for one member at one time. Never copy definition text into mutable application code as the source of truth.
+
+
+
+Aggregate
+
+Key entities
+
+Invariant
+
+Definition aggregate
+
+AssessmentDefinition, AssessmentDefinitionVersion, DomainDefinition, QuestionDefinition, OptionDefinition, BranchRule, ScoreRule, RedFlagRule
+
+Published version is immutable and self-contained.
+
+Runtime aggregate
+
+Assessment, AssessmentSectionProgress, AssessmentResponse, Measurement, EvidenceAttachment
+
+Instance references exactly one definition version.
+
+Result aggregate
+
+AssessmentResult, DomainScore, CalculationTrace, TriggeredRule, WeeklySignal, OutcomeComparison
+
+Result can be reproduced from stored responses and versioned rules.
+
+Safety aggregate
+
+Alert, AlertAssignment, AlertAction, EscalationEvent, IncidentLink
+
+Actionable trigger cannot be silently discarded.
+
+Governance aggregate
+
+ConsentRecord, RespondentRecord, SignOff, ClinicalOverride, CorrectionAddendum, DefinitionApproval
+
+Authority, timing and reasons are retained.
+
+Care aggregate
+
+Recommendation, CarePlan, CarePlanVersion, Goal, Referral, ServiceOrder
+
+Recommendations are proposals until accepted/approved.
+
+Audit aggregate
+
+AuditEvent, SensitiveAccessEvent, OutboxEvent
+
+Append-only records support forensic reconstruction.
+
+
+
+4.1 Identifier strategy
+
+Identifier
+
+Rule
+
+Primary keys
+
+UUIDv7 or UUIDv4 generated server-side; do not expose sequential clinical IDs.
+
+Stable clinical codes
+
+Human-readable immutable codes such as BEIA.MOB.FALLS_12M and CGRA.MED.POLYPHARMACY.
+
+Version IDs
+
+Unique ID plus semantic version string and publication checksum.
+
+External references
+
+Separate nullable fields for partner/provider IDs; never reuse external IDs as primary keys.
+
+Correlation IDs
+
+Generated per request and propagated through jobs, outbox events and notifications.
+
+Idempotency keys
+
+Client-generated UUID for create, autosave batch, submit, alert action and referral creation.
+
+
+
+5. Database Architecture and Entity Catalogue
+
+5.1 Definition tables
+
+Table
+
+Core columns
+
+Notes
+
+assessment_definitions
+
+id, code, name, assessment_family, owner_team, status
+
+One logical assessment such as BEIA or CGRA.
+
+assessment_definition_versions
+
+id, definition_id, version, status, effective_from/to, checksum, schema_version, published_at
+
+Immutable after publication.
+
+assessment_domains
+
+id, version_id, code, title, order_index, weight, required
+
+Domain order and weight are version-specific.
+
+assessment_questions
+
+id, version_id, domain_id, code, prompt, response_type, required, sensitivity, order_index
+
+Supports display and storage metadata.
+
+assessment_options
+
+id, question_id, code, label, value_json, order_index
+
+Option codes remain stable within version.
+
+branch_rules
+
+id, version_id, code, condition_json, action_json, priority
+
+Controls visibility, required state and follow-up modules.
+
+score_rules
+
+id, version_id, code, scope, expression_json, max_points, weight, priority
+
+Deterministic configuration.
+
+red_flag_rules
+
+id, version_id, code, severity, condition_json, action_json, priority
+
+Independent of score totals.
+
+recommendation_rules
+
+id, version_id, code, condition_json, recommendation_template_id, priority
+
+Creates proposals, not autonomous orders.
+
+definition_approvals
+
+id, version_id, discipline, approver_id, decision, decided_at, comment
+
+Required approval set before publish.
+
+
+
+5.2 Runtime and response tables
+
+Table
+
+Core columns
+
+Notes
+
+assessments
+
+id, member_id, definition_version_id, assessment_type, status, purpose, scheduled_at, started_at, submitted_at, assessor_id, organization_id
+
+Root instance.
+
+assessment_respondents
+
+id, assessment_id, person_id, respondent_type, relationship, source_reliability, authority_reference
+
+Multiple respondents allowed.
+
+assessment_consents
+
+id, assessment_id, consent_type, obtained_from, method, scope_json, status, obtained_at, withdrawn_at
+
+Snapshot consent relevant to instance.
+
+assessment_section_progress
+
+id, assessment_id, domain_code, status, answered_count, required_count, last_saved_at
+
+Optional read optimization.
+
+assessment_responses
+
+id, assessment_id, question_code, response_state, value_json, respondent_id, observed_by, evidence_source, recorded_at, version_no
+
+One active logical response plus history/audit.
+
+assessment_measurements
+
+id, assessment_id, question_code, value_numeric, unit, method, device_id, measured_at, repeat_index, verification_status
+
+Typed objective measurements.
+
+assessment_evidence
+
+id, assessment_id, question_code, object_key, mime_type, checksum, classification, uploaded_by
+
+Encrypted object storage metadata.
+
+assessment_drafts
+
+id, assessment_id, client_instance_id, revision, encrypted_payload, expires_at
+
+Optional offline/draft persistence; not source of submitted truth.
+
+assessment_submission_attempts
+
+id, assessment_id, idempotency_key, request_hash, status, result_id, created_at
+
+Protects duplicate submission.
+
+
+
+5.3 Results, safety and care tables
+
+Table
+
+Core columns
+
+Notes
+
+assessment_results
+
+id, assessment_id, score_family, total_score, classification, completeness, confidence, calculation_version, calculated_at
+
+One or more outputs per assessment.
+
+assessment_domain_scores
+
+id, result_id, domain_code, raw_obtained, raw_max, normalized_score, weighted_score, completeness
+
+Domain trace.
+
+assessment_calculation_traces
+
+id, result_id, rule_code, inputs_json, output_json, explanation, sequence
+
+Explainability and replay.
+
+assessment_triggered_rules
+
+id, assessment_id, rule_type, rule_code, severity, evidence_json, triggered_at
+
+Preserves every triggered score/red-flag/recommendation rule.
+
+alerts
+
+id, member_id, assessment_id, rule_code, severity, status, owner_type, owner_id, due_at, acknowledged_at, resolved_at
+
+Closed-loop alert.
+
+alert_actions
+
+id, alert_id, action_type, actor_id, note, evidence_json, created_at
+
+Append-only action history.
+
+outcome_comparisons
+
+id, member_id, baseline_assessment_id, current_assessment_id, compatibility, outcome, delta_json, created_at
+
+Version-safe longitudinal comparison.
+
+recommendations
+
+id, member_id, assessment_id, rule_code, category, priority, proposal_json, status, reviewed_by
+
+Human-reviewed proposal.
+
+care_plan_versions
+
+id, care_plan_id, source_assessment_id, version, status, content_json, approved_by, effective_from
+
+Immutable published plan version.
+
+referrals
+
+id, member_id, care_plan_version_id, recommendation_id, referral_type, priority, provider_id, status, due_at
+
+Tracks acceptance and closure.
+
+clinical_overrides
+
+id, target_type, target_id, original_json, override_json, reason_code, rationale, clinician_id, expires_at
+
+Original evidence remains unchanged.
+
+correction_addenda
+
+id, target_type, target_id, correction_json, reason, author_id, approved_by, created_at
+
+Corrects records without deletion.
+
+
+
+
+
+6. Database Constraints, Indexes and Retention
+
+Area
+
+Required constraint / index
+
+Definition version
+
+UNIQUE(definition_id, version); unique published checksum; status transition constraints.
+
+Question codes
+
+UNIQUE(version_id, code); option code unique per question; domain code unique per version.
+
+Assessment membership
+
+Foreign key member_id; organization and assignment authorization checked in service layer and policy query.
+
+Response uniqueness
+
+UNIQUE(assessment_id, question_code, active_version) or append-only history with one current pointer.
+
+Submission idempotency
+
+UNIQUE(assessment_id, idempotency_key); same key + different payload returns conflict.
+
+Results
+
+UNIQUE(assessment_id, score_family, calculation_version) for current calculation; prior recalculations retained if policy permits.
+
+Open alerts
+
+Partial index on status IN (OPEN, ACKNOWLEDGED, IN_PROGRESS, ESCALATED) by owner/due_at.
+
+Assessment queues
+
+Index member_id + submitted_at; assessor_id + status; organization_id + scheduled_at; definition_version_id.
+
+Audit events
+
+Index subject_type/subject_id/created_at, actor_id/created_at, correlation_id.
+
+Soft deletion
+
+Clinical instances, responses, results and alerts are never hard-deleted through normal application APIs.
+
+Retention
+
+Policy-driven by record category, legal requirement, consent scope and litigation hold; retention job must be auditable.
+
+Time
+
+Store UTC timestamps; retain source timezone and local offset for scheduled/observed events.
+
+Numeric precision
+
+Use NUMERIC for clinically meaningful decimals; do not use floating-point for score totals or measurements requiring exact comparison.
+
+JSON validation
+
+Definition JSON and flexible payloads validated by application schema; important query fields are normalized columns.
+
+
+
+6.1 Recommended PostgreSQL controls
+
+• Foreign keys use RESTRICT for published definitions and submitted assessments.
+
+• Check constraints enforce allowed status combinations and score ranges.
+
+• Row-level security may be added for defense in depth, but does not replace service authorization tests.
+
+• Sensitive free text should be minimized; safeguarding records use separate authorization and encryption policy.
+
+• Database migrations are forward-only in production; rollback uses a tested compensating migration and application rollback plan.
+
+7. Assessment Definition and Publication Lifecycle
+
+Status
+
+Allowed actions
+
+Transition requirement
+
+DRAFT
+
+Create/edit domains, questions and rules; run validation and preview
+
+Authorized definition editor.
+
+IN_REVIEW
+
+Read-only for editors; reviewers comment and approve/reject
+
+Schema validation and minimum test suite passed.
+
+APPROVED
+
+Await scheduled publication; no content edit
+
+All required disciplines approved exact checksum.
+
+PUBLISHED
+
+Available for new assessments during effective window
+
+Publication transaction records checksum and effective date.
+
+SUSPENDED
+
+Blocked for new instances; existing drafts handled by policy
+
+Safety or quality decision with reason and owner.
+
+RETIRED
+
+No new assessments; historical access retained
+
+Replacement or end-of-life approved.
+
+REVOKED
+
+Emergency stop; active drafts require controlled migration/cancellation
+
+Critical safety decision and incident record.
+
+
+
+7.1 Publication gates
+
+Gate
+
+Automated or human evidence
+
+Schema validity
+
+JSON schema validates; IDs/codes unique; all referenced rules and options exist.
+
+Scoring integrity
+
+Domain weights and maxima meet configured totals; score direction and bands are valid.
+
+Red-flag integrity
+
+Every trigger has severity, action, owner route, acknowledgment target and fallback.
+
+Branch integrity
+
+No unreachable required questions, circular dependencies or contradictory required states.
+
+Golden tests
+
+All approved response fixtures produce exact expected scores, flags and recommendations.
+
+Clinical approval
+
+Clinical approvers sign the exact checksum.
+
+Privacy approval
+
+Sensitivity, consent, proxy and visibility metadata reviewed.
+
+UX preview
+
+Form preview checked on desktop/mobile, keyboard, screen reader and low-connectivity mode.
+
+Migration plan
+
+Active draft and comparison behavior documented.
+
+Rollback plan
+
+Previous safe version remains available and publication can be suspended quickly.
+
+
+
+8. Versioned JSON Definition Contract
+
+Field
+
+Type / rule
+
+Purpose
+
+schemaVersion
+
+string, required
+
+Technical JSON contract version.
+
+definitionCode
+
+string, immutable
+
+Logical assessment code such as BEIA.
+
+version
+
+semver string
+
+Clinical/configuration version.
+
+assessmentFamily
+
+enum
+
+PRE_CARE, CLINICAL_BASELINE, WEEKLY, DURING_CARE, EVENT, POST_CARE, ANNUAL.
+
+effectiveWindow
+
+object
+
+Publication and retirement dates.
+
+locales
+
+array
+
+Supported language resources and fallback locale.
+
+domains
+
+array
+
+Ordered domain definitions and score weights.
+
+questions
+
+array
+
+Stable codes, text, response type, validation, sensitivity and display metadata.
+
+branchRules
+
+array
+
+Visibility, required-state and module activation logic.
+
+scoreRules
+
+array
+
+Deterministic calculations and explanation templates.
+
+redFlagRules
+
+array
+
+Safety conditions, severity, actions and routing.
+
+recommendationRules
+
+array
+
+Care/referral proposal mappings.
+
+comparisonPolicy
+
+object
+
+Compatible baselines, change thresholds and version mappings.
+
+approvals
+
+array
+
+Required approval classes and signed checksum references.
+
+
+
+8.1 Question definition minimum
+
+Property
+
+Required behavior
+
+code
+
+Stable within the published version and used in stored responses.
+
+promptKey
+
+Locale-independent content key; rendered text comes from approved language resource.
+
+responseType
+
+SINGLE_SELECT, MULTI_SELECT, BOOLEAN, INTEGER, DECIMAL, TEXT, DATE, DATETIME, DURATION, MEASUREMENT, REPEATABLE_GROUP or FILE.
+
+requiredPolicy
+
+ALWAYS, WHEN_VISIBLE, OPTIONAL or CLINICIAN_REQUIRED.
+
+responseStates
+
+ANSWERED, UNKNOWN, DECLINED, NOT_ASSESSED, NOT_APPLICABLE.
+
+validation
+
+Min/max, units, precision, allowed dates, maximum selections and regex only where appropriate.
+
+respondentPolicy
+
+Allowed respondent types and whether proxy response is acceptable.
+
+evidencePolicy
+
+None, optional, required for specific answers, or restricted.
+
+sensitivity
+
+STANDARD, HEALTH, MENTAL_HEALTH, SAFEGUARDING, FINANCIAL or LEGAL.
+
+helpTextKey
+
+Approved explanation and measurement instructions.
+
+scoringRefs
+
+Rule codes consuming the response.
+
+redFlagRefs
+
+Safety rules consuming the response.
+
+visibilityTags
+
+Frontend display groups and role visibility—not authorization by themselves.
+
+
+
+Do not store executable codeRule configuration must use a restricted expression language or JSON decision model. Do not evaluate arbitrary JavaScript, SQL or template code from the database.
+
+
+
+
+
+9. Runtime Assessment State Machine
+
+Status
+
+Meaning
+
+Allowed next states
+
+SCHEDULED
+
+Assessment expected but not started
+
+IN_PROGRESS, CANCELLED, MISSED.
+
+IN_PROGRESS
+
+Authorized capture has begun
+
+PAUSED, READY_FOR_REVIEW, SUBMITTED, CANCELLED.
+
+PAUSED
+
+Temporarily stopped; reason recorded
+
+IN_PROGRESS, CANCELLED, EXPIRED.
+
+READY_FOR_REVIEW
+
+Capture complete but professional review required
+
+IN_PROGRESS, SUBMITTED, CANCELLED.
+
+SUBMITTED
+
+Responses locked; calculation pipeline committed
+
+CALCULATED, PROCESSING_FAILED.
+
+CALCULATED
+
+Results and triggered rules persisted
+
+PENDING_SIGN_OFF, FINALIZED.
+
+PENDING_SIGN_OFF
+
+Professional approval required
+
+FINALIZED, RETURNED_FOR_CORRECTION.
+
+RETURNED_FOR_CORRECTION
+
+Controlled correction/addendum requested
+
+PENDING_SIGN_OFF, FINALIZED.
+
+FINALIZED
+
+Authoritative completed assessment
+
+SUPERSEDED, AMENDED.
+
+AMENDED
+
+Addendum exists; original preserved
+
+SUPERSEDED.
+
+SUPERSEDED
+
+New assessment/version replaces it as current baseline
+
+Terminal.
+
+PROCESSING_FAILED
+
+Submission committed or pending but downstream processing failed
+
+CALCULATED after retry, MANUAL_REVIEW.
+
+CANCELLED / MISSED / EXPIRED
+
+Not completed
+
+Terminal or reschedule creates new instance.
+
+
+
+9.1 Transition controls
+
+• Every transition is server-authorized and appended to assessment_status_history.
+
+• SUBMITTED locks normal response editing; corrections use an addendum workflow.
+
+• An emergency alert may be created while the assessment remains IN_PROGRESS.
+
+• Failure to send a notification does not roll back a clinically valid assessment result; it creates a retryable delivery incident.
+
+• FINALIZED requires configured sign-offs and no unresolved blocking validation errors.
+
+10. API Conventions and Security
+
+Convention
+
+Requirement
+
+Base path
+
+/api/v1; breaking contract changes create /v2 or explicit media version.
+
+Authentication
+
+Bearer access token; refresh token held in secure HTTP-only cookie/session.
+
+Authorization
+
+Server policy uses role, permission, organization, assignment, relationship, consent and field sensitivity.
+
+Validation
+
+Zod validates params, query and body; unknown properties rejected for write APIs.
+
+Idempotency
+
+Idempotency-Key required for create/submit/action endpoints.
+
+Concurrency
+
+ETag or revision field with If-Match for mutable drafts and care-plan review.
+
+Pagination
+
+Cursor-based for large clinical and audit lists.
+
+Correlation
+
+X-Correlation-Id returned and propagated; server generates if absent.
+
+Time
+
+RFC3339 UTC plus sourceTimezone where operationally relevant.
+
+Errors
+
+application/problem+json with stable code, safe message, field errors and correlation ID.
+
+Sensitive output
+
+Field-level serializer removes unauthorized properties before logging or response.
+
+Rate limiting
+
+Stricter limits for authentication, exports, report generation and public/self-report links.
+
+Audit
+
+Sensitive reads, exports, changes and authorization failures create audit events.
+
+No PHI in URLs
+
+Member health data, question answers and free text are never placed in query strings.
+
+
+
+11. Assessment Definition APIs
+
+Method and route
+
+Purpose
+
+Permission
+
+POST /assessment-definitions
+
+Create logical definition
+
+assessment.definition.create
+
+POST /assessment-definitions/{id}/versions
+
+Create draft version from blank or approved parent
+
+assessment.definition.edit
+
+GET /assessment-definition-versions/{id}
+
+Read full draft/published definition
+
+definition access by role/status
+
+PATCH /assessment-definition-versions/{id}
+
+Edit draft metadata/content
+
+assessment.definition.edit + DRAFT only
+
+POST /assessment-definition-versions/{id}/validate
+
+Run schema, branch, score and test validation
+
+assessment.definition.validate
+
+POST /assessment-definition-versions/{id}/preview
+
+Generate role/locale preview
+
+assessment.definition.preview
+
+POST /assessment-definition-versions/{id}/submit-review
+
+Freeze checksum and request approvals
+
+assessment.definition.review.submit
+
+POST /assessment-definition-versions/{id}/approvals
+
+Approve/reject exact checksum
+
+discipline-specific approval permission
+
+POST /assessment-definition-versions/{id}/publish
+
+Publish effective version transactionally
+
+assessment.definition.publish
+
+POST /assessment-definition-versions/{id}/suspend
+
+Stop new use with reason
+
+assessment.definition.suspend
+
+GET /assessment-definitions/{code}/active
+
+Resolve active version for context/date
+
+assessment.runtime.read
+
+GET /assessment-definitions/{code}/versions
+
+Governance history
+
+assessment.definition.read_history
+
+
+
+Published definition deliveryThe frontend should receive a role-filtered presentation model plus a definition checksum. Authorization-sensitive questions must still be enforced server-side; hiding a field in the browser is not security.
+
+
+
+12. Assessment Instance and Response APIs
+
+Method and route
+
+Purpose
+
+Important controls
+
+POST /members/{memberId}/assessments
+
+Create assessment from eligible active definition
+
+Eligibility, assignment, purpose and idempotency.
+
+GET /assessments/{id}
+
+Read instance, progress and permitted responses
+
+Relationship and field-level access.
+
+POST /assessments/{id}/start
+
+Transition to IN_PROGRESS
+
+Assessor authorization and consent prerequisites.
+
+PUT /assessments/{id}/responses/{questionCode}
+
+Create/update one draft response
+
+Revision/ETag, type validation, respondent source.
+
+POST /assessments/{id}/responses:batch
+
+Autosave response batch
+
+Idempotency, partial field errors, atomic batch option.
+
+POST /assessments/{id}/measurements
+
+Record typed measurement
+
+Unit/method validation and repeat logic.
+
+POST /assessments/{id}/evidence
+
+Create signed upload and metadata record
+
+File type/size, malware scan and classification.
+
+POST /assessments/{id}/validate
+
+Return completeness, missing requirements and currently triggered warnings
+
+No final score commitment.
+
+POST /assessments/{id}/submit
+
+Lock and execute transactional submission pipeline
+
+If-Match, idempotency and final consent state.
+
+GET /assessments/{id}/result
+
+Return permitted score, flags, explanation and next steps
+
+Audience-specific serializer.
+
+POST /assessments/{id}/sign-offs
+
+Record professional sign-off/rejection
+
+Credential and scope verification.
+
+POST /assessments/{id}/addenda
+
+Create controlled correction/addendum
+
+Reason, original value and approval policy.
+
+GET /members/{memberId}/assessments
+
+Timeline/filter list
+
+Assignment and relationship authorization.
+
+POST /assessments/{id}/cancel
+
+Cancel with reason
+
+State guard and task cleanup.
+
+
+
+13. Submission and Calculation Pipeline
+
+1. Authorize actor and verify assessment state, assignment, consent and definition status.
+
+2. Acquire assessment-level advisory or distributed lock to prevent concurrent final submission.
+
+3. Validate idempotency key and request hash.
+
+4. Load published definition version and verify checksum.
+
+5. Validate response types, visibility-dependent requirements, measurement units and respondent rules.
+
+6. Persist final draft changes and transition assessment to SUBMITTED inside a PostgreSQL transaction.
+
+7. Evaluate branch resolution and calculate completeness/confidence.
+
+8. Run deterministic scoring rules and write result, domain scores and calculation trace.
+
+9. Run red-flag rules independently; create triggered-rule records and alerts.
+
+10. Run comparison and recommendation rules where applicable.
+
+11. Write outbox events for alert routing, notifications, reports and care-plan review.
+
+12. Commit transaction and return authoritative result summary.
+
+13. Background workers deliver notifications/reports and retry external integrations without changing the stored clinical result.
+
+Atomicity boundaryAssessment status, final responses, calculation results, triggered rules, alerts and outbox events must commit together. External SMS/email/provider calls occur after commit.
+
+
+
+14. Scoring Engine
+
+Component
+
+Required behavior
+
+Input resolver
+
+Reads normalized answers, measurements, response states and applicable branch context.
+
+Rule evaluator
+
+Executes allow-listed operators only: equality, comparison, membership, count, sum, min/max, date difference and logical composition.
+
+Applicability
+
+Excludes NOT_APPLICABLE items according to approved denominator policy.
+
+Missing data
+
+UNKNOWN/DECLINED/NOT_ASSESSED affect completeness/confidence and never silently receive zero risk.
+
+Domain calculator
+
+Produces raw obtained, applicable maximum, normalized percentage and weighted contribution.
+
+Total calculator
+
+Sums approved weighted domain scores with defined decimal precision and final rounding.
+
+Classifier
+
+Maps score to versioned bands; boundary behavior tested explicitly.
+
+Trace writer
+
+Stores rule code, input values, intermediate result and explanation.
+
+Determinism
+
+Same definition checksum and response set always produce the same result.
+
+Replay
+
+Authorized service can recalculate in dry-run mode for validation without overwriting historical result.
+
+No AI dependency
+
+Calculation does not call a language model or probabilistic service.
+
+
+
+14.1 Canonical domain formula
+
+domainNormalized = rawRiskPoints / applicableMaximumPointsweightedDomainScore = domainNormalized * domainWeightassessmentTotal = round(sum(weightedDomainScore), configuredPrecision)Preconditions:- applicableMaximumPoints > 0- excluded items follow definition policy- missing states are reported separately- red flags are evaluated independently
+
+
+
+14.2 Calculation service interface
+
+calculateAssessment({  assessmentId,  definitionVersionId,  definitionChecksum,  responses,  measurements,  calculationMode: "FINAL" | "PREVIEW" | "DRY_RUN"}) -> { results, domainScores, trace, completeness, confidence }
+
+
+
+15. Red-flag and Safeguarding Engine
+
+Requirement
+
+Implementation
+
+Independent execution
+
+Run after response validation regardless of whether a total score can be calculated.
+
+Severity
+
+EMERGENCY, URGENT, PRIORITY, ROUTINE/MONITORING as approved by governance.
+
+Evidence
+
+Store exact response/measurement codes, values and observation source that triggered the rule.
+
+Routing
+
+Resolve owner by member location, care team, service line, severity and fallback roster.
+
+Deadline
+
+Compute acknowledgment and action due times from versioned SLA policy.
+
+Deduplication
+
+Merge or link matching open alerts using rule/member/time-window policy; never discard evidence.
+
+Escalation
+
+SLA sweeper escalates unacknowledged or unresolved alerts to configured backup roles.
+
+Restricted data
+
+Safeguarding and self-harm details use restricted access and minimal notification content.
+
+Manual trigger
+
+Authorized assessor can raise an alert even when no rule matches; rationale required.
+
+Clinical dismissal
+
+Closing as false positive requires authorized reason and evidence; trigger record remains.
+
+Emergency guidance
+
+UI immediately displays approved action guidance; network failure must not hide local emergency instructions.
+
+Audit
+
+Every assignment, view, acknowledgment, action, escalation and closure is recorded.
+
+
+
+
+
+15.1 Alert state machine
+
+Status
+
+Meaning
+
+OPEN
+
+Created and awaiting ownership/acknowledgment.
+
+ACKNOWLEDGED
+
+Responsible person has accepted visibility.
+
+IN_PROGRESS
+
+Action underway.
+
+ESCALATED
+
+SLA or severity triggered escalation.
+
+RESOLVED
+
+Required action completed; outcome recorded.
+
+CLOSED_FALSE_POSITIVE
+
+Authorized review found trigger not clinically/operationally applicable.
+
+CANCELLED_DUPLICATE
+
+Linked to another alert; evidence preserved.
+
+REOPENED
+
+New evidence or failed resolution requires action again.
+
+
+
+16. Weekly Signal and Trend Engine
+
+Signal
+
+Minimum behavior
+
+GREEN
+
+No emergency/red trigger; no meaningful deterioration; routine monitoring continues.
+
+AMBER
+
+One or more approved warning changes; create follow-up task and monitor trend.
+
+RED
+
+Significant deterioration, repeated amber pattern or defined high-priority trigger; prompt human review.
+
+EMERGENCY
+
+Immediate safety trigger; activate emergency workflow.
+
+INDETERMINATE
+
+Insufficient or conflicting data; create verification task instead of guessing a signal.
+
+
+
+16.1 Trend rules
+
+• Evaluate current week against the previous valid weekly check and active baseline where defined.
+
+• Repeated Amber is configuration, for example two consecutive or three within a rolling period; final values require approval.
+
+• An unresolved Red remains visible and may prevent a later Green from appearing as full resolution.
+
+• Missed checks generate operational tasks and may influence confidence, but do not automatically imply clinical deterioration.
+
+• Store the exact trend window and source assessments in the signal trace.
+
+17. Outcome Comparison Engine
+
+Step
+
+Rule
+
+Select baseline
+
+Use active approved baseline policy: original enrollment, previous annual baseline, last compatible CGRA or care-plan start.
+
+Verify compatibility
+
+Same definition version, approved compatible version family, or explicit mapping table.
+
+Compare domains
+
+Prefer domain-level comparable metrics before total-score delta.
+
+Apply meaningful-change threshold
+
+Use versioned absolute/relative thresholds and direction for each metric.
+
+Include goals
+
+Goal attainment is separate from score change.
+
+Include events
+
+Hospitalization, falls and unresolved red flags may change final outcome classification.
+
+Classify
+
+IMPROVED, STABLE, WORSENED, MIXED or INDETERMINATE.
+
+Explain
+
+Store baseline ID, current ID, metric deltas, excluded metrics, thresholds and reasons.
+
+Do not rewrite history
+
+A new comparison record is created when policy/version changes.
+
+
+
+18. Recommendation, Care-plan and Referral Engine
+
+Stage
+
+Implementation rule
+
+Rule matching
+
+Evaluate approved recommendation rules against scores, domain findings, red flags, goals, preferences, availability and contraindications.
+
+Proposal creation
+
+Create recommendation records with source rule/evidence, priority, rationale and expiry/review date.
+
+Conflict resolution
+
+Apply priority and incompatibility metadata; surface conflicts for human review.
+
+Human review
+
+Care manager/clinician accepts, edits with rationale, declines or defers proposals.
+
+Care-plan versioning
+
+Accepted actions form a new immutable care-plan version; prior version remains accessible.
+
+Referral creation
+
+Referral is created only after required approval/consent and contains minimum clinical/operational information.
+
+Service availability
+
+Availability affects plan feasibility but must not change the underlying assessed need.
+
+Membership guidance
+
+Programme eligibility is derived from needs and preferences; score alone never assigns a commercial plan.
+
+Closure
+
+Referral acceptance, appointment/delivery, outcome and closure reason feed back to care plan and future review.
+
+
+
+18.1 Recommendation rule payload minimum
+
+{  "code": "REC.FALLS.PHYSIO.HIGH",  "when": {"all": [{"domain": "MOBILITY", "gte": 0.60}, {"falls12m": {"gte": 2}}]},  "proposal": {"type": "PHYSIOTHERAPY_ASSESSMENT", "priority": "URGENT"},  "requiresHumanReview": true,  "evidenceTemplate": ["MOBILITY_DOMAIN_SCORE", "FALLS_12M"],  "incompatibleWith": [],  "effectiveFrom": "approved publication date"}
+
+
+
+19. Alert, Task and Notification Orchestration
+
+Object
+
+Purpose
+
+Key controls
+
+Alert
+
+Safety/clinical condition requiring closed-loop action
+
+Severity, owner, SLA, evidence, restricted visibility.
+
+Task
+
+Operational work item such as verify data, schedule CGRA or contact family
+
+Assignee, due date, dependency, completion evidence.
+
+Notification
+
+Delivery attempt to a person/channel
+
+Consent, preference, content sensitivity, retries and delivery status.
+
+Escalation event
+
+Reassignment or management escalation
+
+Reason, previous owner, new owner, timing and policy code.
+
+Reminder
+
+Scheduled prompt before/after due date
+
+Deduplication and quiet-hour policy.
+
+Incident
+
+Material safety/process failure requiring investigation
+
+Link alerts, assessments, actions and root-cause review.
+
+
+
+19.1 Notification safety
+
+• Never include detailed safeguarding, mental-health or diagnosis content in lock-screen/push/SMS text.
+
+• Use generic notification text with authenticated in-app access for sensitive details.
+
+• Notification failure creates a delivery retry and operational visibility; it does not remove the alert.
+
+• Escalation must have at least one fallback channel/role for high severity.
+
+• Respect member communication preferences unless immediate safety/legal policy permits or requires an exception.
+
+20. Roles, Permissions and Field-level Access
+
+Role
+
+Typical capabilities
+
+Restricted / prohibited
+
+Elder/member
+
+View permitted assessments/results, complete self-report sections, manage consent/preferences
+
+Cannot view restricted professional notes or alter submitted results.
+
+Family/authorized representative
+
+Complete allowed proxy sections, view consented summaries, receive tasks/notifications
+
+No automatic access to restricted safeguarding or private elder responses.
+
+Caregiver
+
+Weekly observations, assigned tasks, service notes
+
+No clinical override or broad history access.
+
+Onboarding/care coordinator
+
+Create BEIA, schedule assessments, capture non-clinical data, coordinate actions
+
+Cannot sign CGRA or diagnose.
+
+Nurse/clinical assessor
+
+Conduct CGRA, measurements, clinical review and approved sign-off
+
+Only within credentialed scope and assigned members.
+
+Doctor/medical director
+
+Clinical review, high-level overrides, protocol approval
+
+No unrestricted platform administration by default.
+
+Care manager
+
+Review recommendations, manage care plan, referrals and during-care reviews
+
+Cannot alter original assessment evidence.
+
+Safeguarding lead
+
+Restricted alert review, action and closure
+
+Access limited to safeguarding purpose.
+
+Operations manager
+
+Queue/SLA oversight and aggregate quality data
+
+No unnecessary detailed clinical/free-text access.
+
+Definition editor
+
+Edit draft definitions and tests
+
+Cannot self-publish without approvals.
+
+Clinical approver
+
+Approve clinical checksum/rules
+
+Cannot modify the reviewed draft after checksum.
+
+Super admin
+
+Technical administration and assignments
+
+Sensitive clinical access requires separate explicit permission and audit.
+
+
+
+20.1 Authorization policy inputs
+
+authorize(actor, action, resource) uses:- authenticated user and active session- role and explicit permission- organization / tenant membership- member assignment or verified relationship- assessment ownership and current state- consent and information-sharing scope- field sensitivity / restricted case flag- professional credential and training validity- emergency break-glass policy, if used- purpose-of-use and audit requirements
+
+
+
+
+
+21. Consent, Proxy, Sign-off and Override Controls
+
+Control
+
+Required implementation
+
+Consent snapshot
+
+Store type, scope, purpose, method, person, relationship, language, timestamp and withdrawal.
+
+Proxy authority
+
+Record respondent type separately from decision authority; upload/reference verification where required.
+
+Question source
+
+Every response identifies elder/proxy/professional/record/observation source.
+
+Private response
+
+Allow authorized private elder answers to remain hidden from family where policy requires.
+
+Sign-off
+
+Verify signer role, credentials, training, assignment and required checklist before acceptance.
+
+Override
+
+Cannot change raw response or trigger evidence; creates a separate record with rationale and expiry/review.
+
+Correction
+
+Addendum references original record and shows corrected value/reason; no silent update.
+
+Withdrawal
+
+Stops future processing/sharing as policy permits; historical clinical/legal records handled by retention rules.
+
+Break-glass
+
+Emergency access requires reason, limited duration, prominent audit and retrospective review.
+
+
+
+22. Offline Drafts, Synchronization and Concurrency
+
+Scenario
+
+Required behavior
+
+Offline start
+
+Only previously authorized assignment and downloaded published definition may be used.
+
+Local storage
+
+Encrypt drafts at rest, minimize sensitive free text and expire/wipe according to device policy.
+
+Autosave
+
+Store client instance ID, local revision, timestamps and definition checksum.
+
+Reconnect
+
+Send idempotent batches; server validates definition status, actor permission and assessment revision.
+
+Conflict
+
+Return structured conflict with server/client values; do not last-write-wins clinical data silently.
+
+Definition changed
+
+Existing assessment stays on its pinned version unless controlled migration is approved.
+
+Emergency
+
+Show cached approved emergency instruction and local emergency number; queue data sync after immediate action.
+
+Duplicate device
+
+Assessment lock/lease or revision model prevents two assessors finalizing independently.
+
+Attachment upload
+
+Queue with checksum, malware scan and retry; submission policy states whether evidence is blocking.
+
+Clock drift
+
+Server timestamps authoritative; client observed time retained separately.
+
+
+
+23. Event-driven Integrations and Background Jobs
+
+Event / job
+
+Producer
+
+Consumers / actions
+
+assessment.created
+
+assessment-runtime
+
+Scheduling dashboard, reminder service, audit.
+
+assessment.started
+
+assessment-runtime
+
+Operations timeline and audit.
+
+assessment.submitted
+
+assessment-runtime
+
+Reporting, comparison, care-plan review and audit.
+
+assessment.result.calculated
+
+scoring-rules
+
+Dashboards, report generation, comparison and analytics.
+
+assessment.red_flag.triggered
+
+safety-alerts
+
+Alert routing, notification, incident linkage and SLA monitor.
+
+assessment.signoff.required
+
+assessment-runtime
+
+Clinical queue and reminders.
+
+assessment.finalized
+
+assessment-runtime
+
+Care-plan review, family summary and baseline management.
+
+comparison.completed
+
+comparison-engine
+
+Progress dashboard and care-plan review.
+
+recommendation.proposed
+
+recommendation-engine
+
+Care manager review queue.
+
+referral.created
+
+referral-services
+
+Provider workflow and member communication.
+
+alert.overdue
+
+SLA sweeper
+
+Escalation and management notification.
+
+assessment.due
+
+scheduler
+
+Weekly/monthly/annual reminders and missed-check workflow.
+
+definition.published
+
+definition-service
+
+Cache invalidation, frontend availability and governance audit.
+
+report.requested
+
+reporting
+
+Asynchronous PDF/document generation and secure delivery.
+
+
+
+23.1 Transactional outbox
+
+• Write domain event to outbox in the same database transaction as the state change.
+
+• Worker publishes with at-least-once delivery; consumers must be idempotent.
+
+• Track attempt count, next attempt, last error and dead-letter status.
+
+• Do not put full sensitive payloads on general queues; publish IDs and minimal routing metadata.
+
+• Reconciliation job detects stuck outbox events and delivery gaps.
+
+24. Caching, Performance and Scalability
+
+Area
+
+Target / approach
+
+Definition cache
+
+Cache published definitions by version/checksum in Redis and process memory; invalidate on publication/suspension.
+
+Draft writes
+
+Batch/autosave with debounce; avoid scoring every keystroke.
+
+Preview validation
+
+May run lightweight client validation; server remains authoritative.
+
+Submission latency
+
+Target synchronous calculation for normal assessments; external notifications remain asynchronous.
+
+Large reports
+
+Generate asynchronously and store encrypted output with expiry/access checks.
+
+Dashboards
+
+Use indexed read queries or materialized/read models for queues and trend summaries.
+
+Audit volume
+
+Partition or archive by time when scale requires; preserve queryable retention.
+
+Connection management
+
+Use bounded PostgreSQL pool and queue backpressure.
+
+Hot member record
+
+Use optimistic concurrency and short transactions; avoid long locks while calling external services.
+
+Scale testing
+
+Test peak concurrent weekly submissions, alert bursts, report generation and annual campaign scheduling.
+
+
+
+25. Validation, Error Model and Safe Failure Modes
+
+Error code
+
+HTTP
+
+Meaning / client action
+
+ASSESSMENT_NOT_ELIGIBLE
+
+409
+
+Requested assessment does not meet cadence, state or role eligibility.
+
+DEFINITION_NOT_ACTIVE
+
+409
+
+Version cannot start new instance; resolve current active version.
+
+DEFINITION_CHECKSUM_MISMATCH
+
+409
+
+Client definition differs; refresh before continuing unless pinned draft policy applies.
+
+REVISION_CONFLICT
+
+409
+
+Server draft changed; show merge/review workflow.
+
+RESPONSE_INVALID
+
+422
+
+One or more response values/units violate definition.
+
+REQUIRED_RESPONSE_MISSING
+
+422
+
+Visible required question is unanswered; field errors included.
+
+CONSENT_REQUIRED
+
+403
+
+Required consent/authority not present or withdrawn.
+
+ASSESSOR_NOT_AUTHORIZED
+
+403
+
+Role, credential, training, assignment or scope insufficient.
+
+ASSESSMENT_LOCKED
+
+409
+
+Submitted/finalized record cannot be edited normally.
+
+IDEMPOTENCY_CONFLICT
+
+409
+
+Same key used with a different request.
+
+CALCULATION_CONFIGURATION_ERROR
+
+500/503
+
+Safe failure; result not finalized, incident and support alert created.
+
+ALERT_ROUTING_FAILED
+
+202 + operational incident
+
+Clinical result saved; fallback routing/retry activated.
+
+RESTRICTED_FIELD
+
+403
+
+Actor lacks purpose-specific field access.
+
+RATE_LIMITED
+
+429
+
+Retry after specified interval.
+
+DEPENDENCY_UNAVAILABLE
+
+503
+
+Temporary external dependency failure; safe retry behavior provided.
+
+
+
+Safe failure ruleA calculation or rules-engine configuration error must never produce a normal-looking zero score or Green result. Mark processing failed, retain submitted evidence, notify the technical/clinical support path and permit controlled retry.
+
+
+
+26. Audit, Security, Privacy and Data Governance
+
+Control area
+
+Minimum requirement
+
+Encryption
+
+TLS in transit; database/storage encryption at rest; managed keys and rotation.
+
+Secrets
+
+Secret manager/environment injection; never store secrets in source, definition JSON or logs.
+
+Log redaction
+
+Redact tokens, response values, free text, contact data and attachment URLs by default.
+
+Audit events
+
+Record actor, action, subject, purpose, timestamp, IP/device context, correlation ID and before/after metadata where safe.
+
+Sensitive reads
+
+Audit viewing/export of safeguarding, mental-health, legal and high-sensitivity fields.
+
+Exports
+
+Authorization, purpose, expiry, watermark where appropriate, encryption and download audit.
+
+Data minimization
+
+Avoid duplicate medical data; reference source records and store only assessment evidence needed.
+
+Tenant isolation
+
+Every query is organization-aware; cross-tenant access tests are mandatory.
+
+Attachment safety
+
+Malware scan, content-type validation, signed short-lived URLs and classification.
+
+Backups
+
+Encrypted, access-controlled and regularly restored in test drills.
+
+Retention and legal hold
+
+Policy service prevents deletion under hold and creates auditable disposition records.
+
+Threat protection
+
+Rate limits, secure headers, CSRF protection for cookie actions, input limits, dependency scanning and penetration testing.
+
+Privacy by design
+
+Family access is based on verified relationship and consent, not simply account linkage.
+
+
+
+27. Observability, Operations and Disaster Recovery
+
+Signal
+
+Minimum dashboard / alert
+
+API health
+
+Latency, error rate, saturation, authorization denials and rate-limit activity.
+
+Submission pipeline
+
+Submissions/minute, calculation duration, failed processing, stuck states and retry counts.
+
+Alert safety
+
+Open emergency/urgent alerts, acknowledgment SLA breaches, routing failures and unresolved duration.
+
+Queue health
+
+Depth, oldest job, retry rate, dead-letter count and worker availability.
+
+Database
+
+Connection pool, slow queries, lock waits, replication/backup health and storage.
+
+Definition governance
+
+Publication/suspension events, validation failures and active version map.
+
+Notification delivery
+
+Channel success, failure, opt-out and fallback use.
+
+Offline sync
+
+Conflict rate, stale drafts and sync failure.
+
+Audit/security
+
+Sensitive access anomalies, break-glass use and repeated authorization failures.
+
+Business continuity
+
+Due/missed assessments, overdue sign-offs and care-plan review backlog.
+
+
+
+27.1 Recovery targets
+
+Component
+
+Required planning
+
+PostgreSQL
+
+Point-in-time recovery, tested restore, documented RPO/RTO approved by leadership.
+
+Redis/queues
+
+Jobs recover from persistent queue or reconciliation; Redis loss must not erase authoritative clinical records.
+
+Object storage
+
+Versioning/backup and checksum verification.
+
+Definitions
+
+Published versions and checksums backed up and deployable independently.
+
+Regional/network outage
+
+Offline capture and safe local emergency instructions; queued sync after recovery.
+
+Bad release
+
+Automated rollback plus database compatibility strategy; do not roll back migrations destructively.
+
+Bad clinical configuration
+
+Suspend version, stop new instances, identify affected assessments and run approved remediation review.
+
+
+
+
+
+28. Testing Strategy and Golden Datasets
+
+Test layer
+
+Required coverage
+
+Static quality
+
+TypeScript strict mode, lint, dependency checks, secret scan and schema validation.
+
+Unit
+
+Rule operators, formulas, rounding, thresholds, branch conditions, status transitions and permission functions.
+
+Property/boundary
+
+Score range invariants, exact band boundaries, missing denominators, decimal precision and date windows.
+
+Database integration
+
+Transactions, constraints, idempotency, concurrency, outbox and migration behavior using real PostgreSQL.
+
+API integration
+
+Authentication, authorization, validation, serializers, errors and audit emission.
+
+Contract
+
+Frontend/API schema and event consumer contracts.
+
+Rules golden tests
+
+Versioned response fixtures with exact expected scores, flags, recommendations and traces.
+
+End-to-end
+
+Role journeys from assessment creation through sign-off, alerts, care plan and reports.
+
+Security
+
+Cross-tenant access, IDOR, field-level leakage, CSRF, rate limit, injection and attachment tests.
+
+Accessibility
+
+Keyboard, focus, labels, screen reader, error summary, contrast, zoom and language fallback.
+
+Performance
+
+Concurrent autosaves/submissions, alert bursts, annual scheduling, report generation and audit queries.
+
+Resilience
+
+Queue outage, notification failure, Redis loss, duplicate events, database failover and partial integration outage.
+
+Clinical validation
+
+Multidisciplinary review, pilot concordance, false-positive/negative analysis and approved sign-off.
+
+
+
+28.1 Golden dataset format
+
+{  "caseId": "CGRA-BOUNDARY-051",  "definitionVersion": "2.0.0",  "responses": {...},  "measurements": [...],  "expected": {    "totalScore": "51.00",    "classification": "HIGH",    "domainScores": {...},    "triggeredRules": ["RF.SPO2.LOW"],    "alerts": [{"severity": "URGENT"}],    "recommendations": ["REC.CLINICAL_REVIEW"]  }}
+
+
+
+29. End-to-End UAT Catalogue
+
+UAT ID
+
+Scenario
+
+Expected acceptance result
+
+UAT-001
+
+Family creates eligible elder pre-care BEIA with verified relationship and consent
+
+Assessment pins active BEIA version; family sees allowed fields only; result requires no unauthorized professional sign-off.
+
+UAT-002
+
+Elder self-completes BEIA and declines one optional sensitive answer
+
+Submission succeeds; declined state retained; completeness/confidence explained; no guessed score contribution.
+
+UAT-003
+
+BEIA identifies two falls and recommends CGRA
+
+Dependency score calculated; red flag/action shown; CGRA task created without auto-diagnosis.
+
+UAT-004
+
+Nurse records CGRA with repeated low SpO2 measurement
+
+Measurement verification captured; urgent rule triggers; alert owner and SLA created; total score does not suppress alert.
+
+UAT-005
+
+CGRA submitted twice with same idempotency key
+
+Second request returns original result; no duplicate alerts or referrals.
+
+UAT-006
+
+Two devices edit same draft
+
+Revision conflict returned; user resolves values; no silent overwrite.
+
+UAT-007
+
+Weekly check is Green after unresolved Red from previous week
+
+UI shows current Green inputs but unresolved Red remains prominent until authorized resolution.
+
+UAT-008
+
+Two consecutive Amber weekly checks
+
+Trend rule creates configured follow-up/reassessment task and stores window trace.
+
+UAT-009
+
+Event-triggered fall occurs while offline
+
+Emergency instructions available locally; event saved; sync later creates alert once without duplication.
+
+UAT-010
+
+During-care review compares compatible baseline
+
+Domain deltas and outcome generated with threshold explanation and linked baseline IDs.
+
+UAT-011
+
+Post-care assessment has unresolved medication risk
+
+Closure blocker prevents routine closure until handover/accepted exception is documented.
+
+UAT-012
+
+Annual reassessment publishes new baseline
+
+Previous baseline retained; approved current baseline pointer updated; year-over-year comparison stored.
+
+UAT-013
+
+Definition editor changes published score rule
+
+System rejects in-place change; requires new draft version and approvals.
+
+UAT-014
+
+Clinical approver approves checksum, then editor modifies draft
+
+Approval invalidated because checksum changed.
+
+UAT-015
+
+Definition with circular branch rule submitted for review
+
+Automated validation blocks review and identifies cycle.
+
+UAT-016
+
+Score engine configuration fails after submission
+
+Assessment evidence remains; result marked processing failed; no zero/Green result; support incident created.
+
+UAT-017
+
+Notification provider unavailable
+
+Alert and result persist; retry/fallback begins; operational dashboard shows failure.
+
+UAT-018
+
+Family tries to open private elder mental-health response
+
+Access denied and audited; permitted summary remains available.
+
+UAT-019
+
+Safeguarding lead uses restricted module
+
+Only designated role sees details; notifications contain generic safe text.
+
+UAT-020
+
+Care manager accepts recommendation and creates referral
+
+New care-plan version and referral linked to source evidence; previous plan remains immutable.
+
+UAT-021
+
+Clinician overrides recommendation
+
+Original proposal remains; override rationale, clinician and expiry recorded.
+
+UAT-022
+
+Submitted response is wrong
+
+Addendum workflow records correction and retains original value/audit.
+
+UAT-023
+
+Assessment definition suspended during active drafts
+
+No new assessments start; existing drafts follow configured continue/migrate/cancel policy.
+
+UAT-024
+
+Cross-tenant user guesses assessment UUID
+
+Request denied without revealing resource existence; security event recorded.
+
+UAT-025
+
+Report requested by authorized family
+
+Family-safe report excludes restricted notes; download uses short-lived URL and audit.
+
+UAT-026
+
+Member withdraws sharing consent
+
+Future family access/notifications follow policy; historical record and withdrawal evidence retained.
+
+UAT-027
+
+Break-glass access used in emergency
+
+Reason required, time-limited access granted, prominent audit and retrospective review task created.
+
+UAT-028
+
+Restore test from backup
+
+Definitions, assessments, alerts and audit integrity verified against checksums and reconciliation reports.
+
+UAT-029
+
+High-volume weekly campaign
+
+System meets approved latency/error targets; queue and database remain within thresholds.
+
+UAT-030
+
+Accessibility review
+
+Complete form operable by keyboard/screen reader at 200% zoom with understandable error summary.
+
+
+
+
+
+30. Implementation Roadmap and Migration Plan
+
+Phase
+
+Deliverables
+
+Exit criteria
+
+0. Governance freeze
+
+Approve terminology, assessment families, score direction, provisional rules and access model
+
+Signed source-document baseline and unresolved decision register.
+
+1. Foundation
+
+Repository/module structure, PostgreSQL, Prisma, Redis, auth/RBAC, audit, migrations and CI
+
+Security baseline and integration tests pass.
+
+2. Definition service
+
+Definition schema, editor/import, validation, approval, publication, cache and seed pipeline
+
+BEIA/CGRA definitions validate and golden tests run.
+
+3. Runtime capture
+
+Assessment state machine, respondents/consent, response APIs, draft/autosave, measurements and attachments
+
+BEIA end-to-end capture works online/offline.
+
+4. Rules engines
+
+Scoring, red flags, weekly signal, trace and alert creation
+
+Golden scoring/flag cases pass exactly.
+
+5. Clinical workflow
+
+Sign-off, addenda, overrides, restricted records and alert closure
+
+CGRA and event workflows pass UAT.
+
+6. Care integration
+
+Comparisons, recommendations, care plans, referrals and service links
+
+During/post/annual workflows complete.
+
+7. Reporting and dashboards
+
+Role views, family-safe summaries, exports and operations queues
+
+Field-level access and accessibility approved.
+
+8. Reliability
+
+Jobs, notifications, observability, backups, DR, load and resilience testing
+
+Operational readiness review passed.
+
+9. Pilot
+
+Controlled users, clinical concordance, false-alert review, usability and data-quality monitoring
+
+Pilot acceptance and remediation complete.
+
+10. Production rollout
+
+Phased activation by assessment type/location with rollback and hypercare
+
+Go-live board approves evidence and monitoring.
+
+
+
+30.1 Existing document/data migration
+
+• Do not import old form labels as authoritative scoring logic without mapping and clinical approval.
+
+• Assign legacy assessment source, original document version, capture date and confidence.
+
+• Where exact question mapping is unavailable, store legacy result as historical/non-comparable rather than fabricating item responses.
+
+• Generate mapping report for BEIA v1 to v2 and CGRA v1 to v2, including changed score direction and omitted domains.
+
+• Keep paper/PDF evidence as attachment with access controls and extracted structured fields clearly marked as transcribed.
+
+• Validate a sample of migrated records against source documents and retain reconciliation totals.
+
+31. Definition of Done and Release Gates
+
+Gate
+
+Required evidence
+
+Clinical correctness
+
+Approved definition checksum, score bands, red flags, recommendations, wording and golden cases.
+
+Functional completeness
+
+All required assessment types, state transitions, sign-offs, alerts and care-plan handoffs implemented.
+
+Data integrity
+
+Constraints, transactions, idempotency, history, migration and backup/restore tests passed.
+
+Authorization
+
+Role, relationship, assignment, consent, tenant and field-level tests pass with no critical leakage.
+
+Security
+
+Threat model, dependency/secret scans, penetration test and remediation accepted.
+
+Privacy
+
+Data inventory, purpose/consent mapping, restricted fields, retention and export controls approved.
+
+Accessibility
+
+WCAG-aligned review for form runner and dashboards; assistive-technology tests pass.
+
+Reliability
+
+Load, queue failure, notification outage, retry, dead-letter, rollback and DR tests accepted.
+
+Observability
+
+Dashboards, alerts, runbooks, correlation and audit search operational.
+
+Quality
+
+Automated suites green; UAT traceability signed; defect threshold met.
+
+Operations
+
+Training, escalation rosters, SLAs, support ownership and incident process active.
+
+Pilot evidence
+
+Clinical concordance, data completeness, usability, alert quality and remediation approved.
+
+Release control
+
+Feature flags, phased rollout, rollback, version map and post-release monitoring plan approved.
+
+
+
+Final release ruleNo assessment type may be activated only because the software is complete. The exact published definition, clinical workflow, trained roles, alert ownership and operational capacity must all be approved for that location and service line.
+
+
+
+
+
+Appendix A. Example Assessment Definition JSON
+
+{  "schemaVersion": "1.0",  "definitionCode": "BEIA",  "version": "2.0.0",  "assessmentFamily": "PRE_CARE",  "defaultLocale": "en-IN",  "domains": [    {"code": "MOBILITY", "weight": "15.00", "order": 6}  ],  "questions": [    {      "code": "BEIA.MOB.FALLS_12M",      "domain": "MOBILITY",      "promptKey": "beia.mob.falls12m",      "responseType": "SINGLE_SELECT",      "requiredPolicy": "WHEN_VISIBLE",      "respondentPolicy": ["MEMBER", "PROXY", "PROFESSIONAL"],      "sensitivity": "HEALTH",      "options": [        {"code": "ZERO", "labelKey": "common.zero", "value": 0},        {"code": "ONE", "labelKey": "common.one", "value": 1},        {"code": "TWO", "labelKey": "common.two", "value": 2},        {"code": "THREE_PLUS", "labelKey": "common.threePlus", "value": 3}      ]    }  ],  "scoreRules": [    {"code": "SCORE.BEIA.MOB.FALLS", "question": "BEIA.MOB.FALLS_12M", "map": {"ZERO": 0, "ONE": 1, "TWO": 2, "THREE_PLUS": 3}}  ],  "redFlagRules": [    {"code": "RF.BEIA.FALLS.MULTIPLE", "severity": "PRIORITY", "when": {"question": "BEIA.MOB.FALLS_12M", "in": ["TWO", "THREE_PLUS"]}, "action": {"createAlert": true, "recommend": "CGRA_OR_FALLS_REVIEW"}}  ]}
+
+
+
+
+
+Appendix B. Example Submission and Result Payloads
+
+B.1 Submission request
+
+POST /api/v1/assessments/{assessmentId}/submitIdempotency-Key: 9a3c...f1If-Match: "revision-18"{  "definitionChecksum": "sha256:...",  "finalRevision": 18,  "consentConfirmationId": "uuid",  "assessorDeclaration": true,  "clientSubmittedAt": "2026-07-24T12:20:00+05:30"}
+
+
+
+B.2 Result response
+
+{  "assessmentId": "uuid",  "status": "PENDING_SIGN_OFF",  "definition": {"code": "CGRA", "version": "2.0.0", "checksum": "sha256:..."},  "results": [{    "scoreFamily": "CLINICAL_RISK",    "totalScore": "64.00",    "classification": "HIGH",    "completeness": "0.96",    "confidence": "HIGH",    "domainScores": [...]  }],  "alerts": [{"id": "uuid", "severity": "URGENT", "status": "OPEN", "safeSummary": "Clinical review required"}],  "recommendations": [{"id": "uuid", "status": "PROPOSED", "type": "PHYSIOTHERAPY_ASSESSMENT"}],  "nextActions": ["CLINICAL_SIGN_OFF", "ACKNOWLEDGE_ALERT"]}
+
+
+
+
+
+Appendix C. Prisma Schema Starter
+
+model AssessmentDefinitionVersion {  id             String   @id @default(uuid()) @db.Uuid  definitionId   String   @db.Uuid  version        String  status         DefinitionVersionStatus  schemaVersion  String  checksum       String   @unique  effectiveFrom  DateTime?  effectiveTo    DateTime?  publishedAt    DateTime?  createdAt      DateTime @default(now())  updatedAt      DateTime @updatedAt  definition     AssessmentDefinition @relation(fields: [definitionId], references: [id], onDelete: Restrict)  assessments    Assessment[]  @@unique([definitionId, version])  @@index([status, effectiveFrom, effectiveTo])}model Assessment {  id                    String   @id @default(uuid()) @db.Uuid  memberId              String   @db.Uuid  definitionVersionId   String   @db.Uuid  organizationId        String   @db.Uuid  assessorId            String?  @db.Uuid  type                  AssessmentType  purpose               String  status                AssessmentStatus  revision              Int      @default(1)  scheduledAt           DateTime?  startedAt             DateTime?  submittedAt           DateTime?  finalizedAt           DateTime?  createdAt             DateTime @default(now())  updatedAt             DateTime @updatedAt  definitionVersion     AssessmentDefinitionVersion @relation(fields: [definitionVersionId], references: [id], onDelete: Restrict)  responses             AssessmentResponse[]  results               AssessmentResult[]  @@index([memberId, createdAt])  @@index([organizationId, status, scheduledAt])  @@index([assessorId, status])}model AssessmentResponse {  id              String   @id @default(uuid()) @db.Uuid  assessmentId    String   @db.Uuid  questionCode    String  responseState   ResponseState  valueJson       Json?  respondentId    String?  @db.Uuid  recordedAt      DateTime @default(now())  revision        Int  isCurrent       Boolean  @default(true)  assessment      Assessment @relation(fields: [assessmentId], references: [id], onDelete: Restrict)  @@index([assessmentId, questionCode, isCurrent])}
+
+
+
+Schema noteThis is a starter, not the complete production schema. Add tenant/member relations, histories, consent, alerts, outbox, audit, restricted-data separation and database-specific constraints before implementation.
+
+
+
+Appendix D. Enum and Status Catalogue
+
+Enum
+
+Recommended values
+
+AssessmentFamily
+
+PRE_CARE, CLINICAL_BASELINE, WEEKLY, DURING_CARE, EVENT_TRIGGERED, POST_CARE, ANNUAL
+
+AssessmentStatus
+
+SCHEDULED, IN_PROGRESS, PAUSED, READY_FOR_REVIEW, SUBMITTED, CALCULATED, PENDING_SIGN_OFF, RETURNED_FOR_CORRECTION, FINALIZED, AMENDED, SUPERSEDED, PROCESSING_FAILED, MANUAL_REVIEW, CANCELLED, MISSED, EXPIRED
+
+ResponseState
+
+ANSWERED, UNKNOWN, DECLINED, NOT_ASSESSED, NOT_APPLICABLE
+
+RespondentType
+
+MEMBER, FAMILY, CAREGIVER, AUTHORIZED_REPRESENTATIVE, PROFESSIONAL, RECORD_SOURCE, ASSESSOR_OBSERVATION
+
+ScoreFamily
+
+DEPENDENCY, CLINICAL_RISK, DOMAIN_ONLY, NONE
+
+WeeklySignal
+
+GREEN, AMBER, RED, EMERGENCY, INDETERMINATE
+
+OutcomeClassification
+
+IMPROVED, STABLE, WORSENED, MIXED, INDETERMINATE
+
+AlertSeverity
+
+EMERGENCY, URGENT, PRIORITY, ROUTINE, MONITORING
+
+AlertStatus
+
+OPEN, ACKNOWLEDGED, IN_PROGRESS, ESCALATED, RESOLVED, CLOSED_FALSE_POSITIVE, CANCELLED_DUPLICATE, REOPENED
+
+DefinitionVersionStatus
+
+DRAFT, IN_REVIEW, APPROVED, PUBLISHED, SUSPENDED, RETIRED, REVOKED
+
+RecommendationStatus
+
+PROPOSED, ACCEPTED, MODIFIED, DECLINED, DEFERRED, EXPIRED, COMPLETED
+
+SignOffDecision
+
+APPROVED, REJECTED, RETURNED_FOR_CORRECTION
+
+Sensitivity
+
+STANDARD, HEALTH, MENTAL_HEALTH, SAFEGUARDING, FINANCIAL, LEGAL
+
+
+
+Appendix E. API Endpoint Catalogue
+
+Group
+
+Representative routes
+
+Definitions
+
+/assessment-definitions; /assessment-definition-versions; /validate; /preview; /approvals; /publish; /suspend
+
+Runtime
+
+/members/{id}/assessments; /assessments/{id}; /start; /responses; /measurements; /evidence; /validate; /submit
+
+Results
+
+/assessments/{id}/result; /calculation-trace; /domain-scores; /reports
+
+Sign-off and corrections
+
+/sign-offs; /addenda; /overrides; /disputes
+
+Alerts
+
+/alerts; /acknowledge; /actions; /escalate; /resolve; /reopen
+
+Comparisons
+
+/members/{id}/assessment-comparisons; /compare; /baseline
+
+Recommendations/care
+
+/recommendations; /review; /care-plans; /care-plan-versions; /goals
+
+Referrals
+
+/referrals; /accept; /schedule; /complete; /close
+
+Consent/respondent
+
+/consents; /withdraw; /respondents; /authority-verifications
+
+Administration
+
+/configuration; /feature-flags; /jobs; /audit-events; /exports
+
+Operations
+
+/assessment-queues; /alert-queues; /sla-dashboard; /quality-metrics
+
+
+
+Appendix F. Seed and Configuration Manifest
+
+Seed package
+
+Contents
+
+Promotion control
+
+assessment-definitions
+
+Approved JSON for BEIA, CGRA, weekly, during, event, post-care and annual
+
+Checksum-signed; environment promotion only after approval.
+
+golden-cases
+
+Input and expected output fixtures by version
+
+CI blocks publication if any case fails.
+
+role-permissions
+
+Permission catalogue and default role grants
+
+Security review and least-privilege diff.
+
+alert-SLAs
+
+Severity timing, owner resolution and fallback routes
+
+Clinical/operations approval by location.
+
+notification-templates
+
+Generic and sensitive-safe templates by channel/locale
+
+Privacy/content approval.
+
+recommendation-templates
+
+Goal, referral and service proposal templates
+
+Clinical and care-operations approval.
+
+locale-content
+
+Question labels, help text, error text and report language
+
+Translation review and checksum.
+
+feature-flags
+
+Assessment/location activation and safe rollback flags
+
+Production change approval.
+
+reference-data
+
+Units, relationship types, service catalogue and provider types
+
+Versioned business ownership.
+
+test-users/data
+
+Synthetic only; no real member data in lower environments
+
+Security and test-data policy.
+
+
+
+Appendix G. Requirement Traceability Matrix
+
+Requirement family
+
+Implemented by
+
+Verified by
+
+Versioned forms and questions
+
+Definition tables, JSON contract, publication lifecycle
+
+Schema tests, checksum tests, definition UAT.
+
+Separate scores
+
+Scoring engine and ScoreFamily
+
+Golden BEIA/CGRA tests and dashboard UAT.
+
+Red flags independent of score
+
+Red-flag engine, alerts and outbox
+
+Emergency/urgent golden cases and SLA tests.
+
+Weekly monitoring
+
+Weekly signal/trend engine
+
+Repeated Amber, unresolved Red and missed-check UAT.
+
+Longitudinal outcomes
+
+Comparison engine and compatibility policy
+
+During/post/annual comparison UAT.
+
+Care recommendations
+
+Recommendation and care-plan modules
+
+Rule tests, human review and referral UAT.
+
+Consent/proxy
+
+Consent/respondent entities and authorization policy
+
+Relationship, withdrawal and private-field UAT.
+
+Professional sign-off
+
+Sign-off state and credential checks
+
+CGRA/annual approval UAT.
+
+Correction/override
+
+Addenda and override entities
+
+Immutable history and audit tests.
+
+Offline operation
+
+Encrypted drafts, revisions and sync
+
+Conflict/offline event UAT.
+
+Security/privacy
+
+RBAC/ABAC, restricted serializers, audit and encryption
+
+Pen test, cross-tenant and field leakage tests.
+
+Reliability
+
+Transactions, idempotency, outbox, jobs and observability
+
+Duplicate submit, outage and restore tests.
+
+Accessibility
+
+Definition metadata and frontend form-runner requirements
+
+Keyboard, screen-reader and zoom UAT.
+
+Clinical governance
+
+Approvals, checksum, feature flags and activation controls
+
+Release board evidence and pilot approval.
+
+
+
+Implementation sequence completeThis document completes the essential BeFine assessment documentation set. Engineering should next convert the approved definitions into machine-readable JSON and Prisma migrations, then implement the foundation and BEIA vertical slice before adding the remaining assessment types.
+
+
+

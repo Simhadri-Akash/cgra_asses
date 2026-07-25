@@ -1,0 +1,3356 @@
+BeFine
+
+CARE-PLAN RECOMMENDATIONAND REFERRAL MATRIX
+
+Assessment-to-Action Rules, Goal Library, Service Pathways, Referral Governance and Monitoring Cadence
+
+Version 1.0 | 24 July 2026
+
+Core design decisionAssessment scores do not automatically create or sell a care package. The platform converts verified findings into transparent care needs, goals, actions, referrals and monitoring proposals. An authorized professional reviews and approves the plan, while commercial membership eligibility remains a separate configurable decision.
+
+
+
+Prepared for BeFine Elder Care PlatformClinical Governance • Care Operations • Product • Engineering • Quality • Service Network
+
+
+
+Document Control
+
+Document field
+
+Value
+
+Document ID
+
+BF-CARE-MATRIX-001
+
+Version
+
+1.0
+
+Status
+
+Design and implementation draft for multidisciplinary approval
+
+Primary purpose
+
+Translate approved assessment findings into clinically governed care-plan and referral proposals.
+
+Prepared for
+
+BeFine Elder Care Platform
+
+Primary owners
+
+Clinical Governance, Care Operations, Service Network, Product, Quality and Engineering
+
+Effective date
+
+Only after clinical, operational, legal, privacy and service-network approval
+
+Supersedes
+
+New document
+
+Related specifications
+
+Unified Assessment Architecture v1.0; Unified Scoring/Red-Flag/Outcome v1.0; BEIA v2.0; CGRA v2.0; Weekly Monitoring v1.0; During-care Review v1.0; Event-triggered Reassessment v1.0; Post-care Outcome v1.0; Annual Reassessment v1.0
+
+
+
+Required Approvals
+
+Approver
+
+Required review
+
+Medical Director / Clinical Lead
+
+Clinical appropriateness, physician pathways, chronic-disease rules, urgent escalation and approval boundaries.
+
+Nursing Lead
+
+Nursing services, medication reconciliation, monitoring, wound/clinical tasks and handoff feasibility.
+
+Physiotherapy Lead
+
+Mobility, falls, strength, balance, transfers, equipment and rehabilitation pathways.
+
+Mental Health / Cognitive Lead
+
+Cognition, mood, self-harm, loneliness, behavioral change and specialist referral pathways.
+
+Nutrition Lead
+
+Nutrition, hydration, weight, swallowing and dietetic pathways.
+
+Safeguarding Lead
+
+Abuse, neglect, exploitation, self-neglect, restricted actions and escalation ownership.
+
+Care Operations Lead
+
+Care-manager ownership, visit frequency, scheduling, service capacity, exceptions and closure.
+
+Service Network Lead
+
+Provider eligibility, credentialing, geographic coverage, acceptance and escalation.
+
+Data Protection / Legal
+
+Consent, referral data sharing, sensitive records, family access and lawful processing.
+
+Product and Engineering Leads
+
+Rule versioning, explainability, workflow, audit, notification, testing and safe failure behavior.
+
+
+
+Rule Status Legend
+
+Label
+
+Meaning
+
+REQUIRED
+
+Must exist before production.
+
+PROVISIONAL
+
+Recommended design requiring multidisciplinary approval.
+
+CONFIGURABLE
+
+Stored as a versioned approved rule rather than hard-coded.
+
+CLINICAL APPROVAL
+
+Cannot activate without authorized professional sign-off.
+
+RESTRICTED
+
+Visible only to authorized roles because of safeguarding, legal or privacy sensitivity.
+
+NON-CLINICAL
+
+Operational or access recommendation that must not be represented as medical advice.
+
+
+
+Contents
+
+1. Executive Decisions
+
+2. Purpose, Scope and Safety Boundaries
+
+3. Inputs, Outputs and Recommendation Pipeline
+
+4. Priority, Urgency and Ownership Model
+
+5. Care-plan Structure and Goal Standards
+
+6. Recommendation Rule Anatomy
+
+7. Cross-assessment Trigger Matrix
+
+8. Clinical and Functional Domain Referral Matrix
+
+9. Service Catalogue and Delivery Matrix
+
+10. Care-manager and Family Actions
+
+11. Monitoring, Review and Step-up/Step-down Rules
+
+12. Membership Eligibility Guidance
+
+13. Referral Lifecycle, Acceptance and Closure
+
+14. Conflicts, Duplicates and Contraindication Controls
+
+15. Human Review, Overrides and Explainability
+
+16. Member and Family Communication
+
+17. Backend Data Contract and Rules Engine
+
+18. Notifications, Dashboards and Reporting
+
+19. Security, Privacy and Audit
+
+20. Testing, Pilot and Go-live Criteria
+
+Appendix A. Standard Goal Library
+
+Appendix B. Referral Order Template
+
+Appendix C. Worked Examples
+
+Appendix D. Configuration Decisions Requiring Approval
+
+
+
+1. Executive Decisions
+
+What this document createsA deterministic and reviewable bridge between assessment findings and the active care plan. Each recommendation carries its evidence, priority, responsible owner, target outcome, service/referral pathway, review date, consent state and approval status.
+
+
+
+Decision
+
+Required rule
+
+Scores inform; findings decide
+
+A total score may influence review intensity, but domain findings, red flags, goals, preferences and clinical judgment determine actions.
+
+No automatic diagnosis or prescribing
+
+The engine can propose assessment, review or referral. It cannot diagnose, prescribe, discontinue medication or replace licensed decision-making.
+
+Red flags bypass routine planning
+
+Emergency and urgent red flags create immediate escalation actions before routine care-plan recommendations.
+
+Need before product
+
+Care needs and actions are determined before membership or pricing is considered.
+
+One recommendation, traceable evidence
+
+Every recommendation links to specific assessment responses, trends, incidents, clinical notes or care-plan goals.
+
+Member goals matter
+
+A technically appropriate action may be modified when safe to reflect the elder’s priorities, culture, language, routines and consent.
+
+Human approval is role-based
+
+Clinical actions require the appropriate licensed reviewer; operational actions may be approved by designated care-management roles.
+
+Closed-loop referral
+
+A referral is not complete when sent. Acceptance, appointment, result, action, communication and closure must be tracked.
+
+Configurable service capacity
+
+Recommendations can be generated even when a provider is unavailable; the system must show unmet need rather than silently remove it.
+
+Versioned rules
+
+Thresholds, mappings, goals, cadence and membership eligibility are approved, versioned and auditable.
+
+AI is assistive only
+
+AI may draft summaries or personalize plain-language explanations but cannot create hidden rules, alter evidence or approve care.
+
+
+
+2. Purpose, Scope and Safety Boundaries
+
+2.1 Purpose
+
+This document defines how BeFine converts verified findings from pre-care, baseline, weekly, during-care, event-triggered, post-care and annual assessments into proposed goals, actions, services, referrals, monitoring frequency and review decisions.
+
+2.2 In scope
+
+• Rule-based recommendation generation from approved assessment definitions and red-flag rules.
+
+• Care-plan goal selection and personalization.
+
+• Professional referral routing, acceptance, follow-up and closure.
+
+• Care-manager, family, caregiver, home-safety and operational actions.
+
+• Monitoring frequency, review due dates, step-up, step-down, pause and closure rules.
+
+• Membership eligibility guidance after needs are defined.
+
+• Explainability, overrides, audit, dashboards, testing and governance.
+
+2.3 Out of scope
+
+• Emergency diagnosis, treatment or replacement of local emergency services.
+
+• Automatic prescribing, medication changes or clinical orders without licensed authorization.
+
+• Guaranteed provider availability, treatment outcome or insurance coverage.
+
+• Using one score as the sole reason to approve, deny or price care.
+
+• Generating commercial recommendations before assessing actual needs and preferences.
+
+• AI-only care-plan approval or suppression of red flags.
+
+Safety boundaryThe recommendation engine is a clinical-decision-support and care-coordination component. It must fail safely: when evidence is incomplete, conflicting, high-risk or outside approved rules, it creates a review task rather than inventing a confident recommendation.
+
+
+
+3. Inputs, Outputs and Recommendation Pipeline
+
+3.1 Required inputs
+
+Input group
+
+Examples
+
+Rule
+
+Assessment findings
+
+BEIA/CGRA responses, domain scores, red flags, weekly signals, during-care outcomes, event reviews, annual comparisons.
+
+Use only finalized or explicitly provisional assessment data.
+
+Clinical context
+
+Diagnoses, medication list, allergies, vitals, hospital/discharge information, clinician notes.
+
+Source and verification status must be visible.
+
+Functional context
+
+ADL/IADL, mobility, falls, equipment, home layout, caregiver availability.
+
+Capture current state and change from baseline.
+
+Preferences and consent
+
+Elder goals, acceptable services, language, gender preference, family involvement, consent to share.
+
+Recommendations cannot bypass valid refusal except emergency/safeguarding duties.
+
+Operational context
+
+City, service area, provider capacity, schedule, payer/coverage and travel limits.
+
+Never hide unmet need because capacity is absent.
+
+Plan context
+
+Active goals, current services, pending referrals, completed actions, adherence and outcomes.
+
+Avoid duplicates and identify ineffective actions.
+
+Risk context
+
+Open alerts, incidents, unresolved red flags, safeguarding restrictions.
+
+Urgent items are processed before routine actions.
+
+
+
+3.2 Required outputs
+
+Output
+
+Minimum content
+
+Care need
+
+Problem/need statement, evidence, severity, confidence and source.
+
+Goal
+
+Member-centered outcome, target measure, time frame, owner and review date.
+
+Action
+
+Specific task, owner, due date, frequency, instructions and completion evidence.
+
+Service recommendation
+
+Service type, proposed cadence, duration, rationale and prerequisites.
+
+Professional referral
+
+Discipline, reason, urgency, requested question, evidence package and consent.
+
+Monitoring plan
+
+What to monitor, method, frequency, thresholds and escalation owner.
+
+Education/support
+
+Member/family/caregiver education, teach-back and accessible material.
+
+Unmet need
+
+Needed action unavailable, declined, unaffordable, contraindicated or pending.
+
+Review decision
+
+Continue, modify, intensify, step down, pause, close or reassess.
+
+Explainability record
+
+Rule version, findings used, excluded data, reviewer and override history.
+
+
+
+3.3 Processing sequence
+
+1. Validate assessment status, definition version, completeness, respondent source and consent.
+
+2. Process emergency, urgent and safeguarding triggers before all routine recommendations.
+
+3. Create normalized care needs from findings and longitudinal changes.
+
+4. Deduplicate needs already addressed by active goals, services or referrals.
+
+5. Generate candidate goals, actions, referrals and monitoring rules.
+
+6. Check prerequisites, contraindications, preferences, capacity and data-sharing consent.
+
+7. Assign priority, owner, due date, review date and approval requirement.
+
+8. Present proposals with evidence and reason codes to the authorized reviewer.
+
+9. Approve, modify, defer or reject each proposal with rationale.
+
+10. Publish the new care-plan version and track every action to closure.
+
+4. Priority, Urgency and Ownership Model
+
+Level
+
+Meaning
+
+Default response
+
+Examples of owner
+
+EMERGENCY
+
+Immediate threat to life, serious harm or safety.
+
+Activate emergency protocol now; routine care planning pauses.
+
+Emergency services, licensed clinician, safeguarding lead.
+
+URGENT
+
+High likelihood of harm without rapid review.
+
+Same-day review or approved urgent SLA.
+
+Doctor/nurse lead, clinical coordinator.
+
+PRIORITY
+
+Material risk or deterioration requiring timely action.
+
+Action within approved short window; monitor until accepted.
+
+Care manager plus relevant professional.
+
+ROUTINE
+
+Stable need appropriate for planned support.
+
+Schedule within normal service window.
+
+Care manager, service provider, family/caregiver.
+
+PREVENTIVE
+
+Risk reduction or wellbeing improvement without current deterioration.
+
+Include in care plan with agreed target and review.
+
+Care manager, wellness/provider team.
+
+INFORMATION
+
+Education, preference or record update only.
+
+Provide, confirm understanding and document.
+
+Care manager or authorized educator.
+
+
+
+Configurable timingExact response times must be defined by BeFine clinical governance, local service capability and applicable law. The software stores urgency codes and approved service-level rules; it must not embed unapproved universal time claims.
+
+
+
+4.1 Ownership hierarchy
+
+Work item
+
+Accountable owner
+
+Possible responsible roles
+
+Emergency escalation
+
+Clinical/emergency protocol owner
+
+Care manager, nurse, doctor, operations desk.
+
+Clinical referral
+
+Licensed clinical lead
+
+Care manager coordinates; clinician reviews and signs.
+
+Medication reconciliation
+
+Doctor/pharmacist/nurse per policy
+
+Care manager gathers evidence; authorized professional completes.
+
+Functional rehabilitation
+
+Physiotherapy/rehabilitation lead
+
+Physiotherapist, occupational therapist where available.
+
+Home safety action
+
+Care manager / home-safety lead
+
+Physiotherapist, nurse, vendor, family.
+
+Safeguarding concern
+
+Safeguarding lead
+
+Restricted authorized team only.
+
+Social support action
+
+Care manager
+
+Family, community partner, concierge, volunteer service.
+
+Provider referral tracking
+
+Referral coordinator
+
+Care manager, service network, operations.
+
+Member education
+
+Appropriate professional / care manager
+
+Nurse, therapist, nutritionist, counselor.
+
+Plan approval
+
+Role defined by action risk
+
+Clinical lead for clinical items; designated operations role for non-clinical items.
+
+
+
+5. Care-plan Structure and Goal Standards
+
+Care-plan component
+
+Required fields
+
+Plan header
+
+Client/elder ID, plan ID, version, effective dates, baseline IDs, owner, status and approval.
+
+Need statement
+
+Domain, finding, severity, evidence, confidence, member impact and unresolved-risk flag.
+
+Goal
+
+Goal code, personalized statement, baseline, target, measurement, due date, priority and member agreement.
+
+Intervention
+
+Action/service/referral, cadence, duration, provider, prerequisites, instructions and cost/coverage status where applicable.
+
+Monitoring
+
+Indicator, source, frequency, alert rule, reviewer and review date.
+
+Communication
+
+Who receives updates, consent basis, language, accessible format and teach-back result.
+
+Outcome
+
+Status, evidence, achieved/partial/not achieved, reason, next decision and closure date.
+
+Audit
+
+Rule version, generator, approver, override, timestamps and amendment history.
+
+
+
+5.1 Goal quality standard
+
+Requirement
+
+Good practice
+
+Do not use
+
+Specific
+
+Describe the exact function, symptom, safety behavior or service outcome.
+
+“Improve health.”
+
+Measurable
+
+Use a defined observation, frequency, score, test, task completion or member-reported result.
+
+“Feel better” without a defined measure.
+
+Achievable
+
+Reflect clinical status, support, environment and member capacity.
+
+Targets unrelated to current function or available support.
+
+Relevant
+
+Link to an identified need and the elder’s priorities.
+
+Generic goals copied to every member.
+
+Time-bound
+
+Set due date and review frequency.
+
+Open-ended goals with no review.
+
+Owned
+
+Name accountable and responsible roles.
+
+Unassigned goals.
+
+Consent-aware
+
+Record agreement, refusal or proxy involvement.
+
+Assume agreement because family requested it.
+
+Safe
+
+State escalation rule and prerequisites when risk exists.
+
+Goals that conflict with red flags or clinician restrictions.
+
+
+
+6. Recommendation Rule Anatomy
+
+Rule field
+
+Description
+
+Example
+
+ruleId
+
+Stable machine identifier.
+
+BF-RM-MOB-001
+
+version
+
+Approved rule version.
+
+1.0
+
+trigger
+
+Question/score/red flag/trend/event condition.
+
+Two falls or mobility deterioration.
+
+exclusions
+
+Conditions that prevent automatic proposal.
+
+Acute instability; already active identical referral.
+
+evidenceRequired
+
+Minimum data for proposal.
+
+Fall date, injury, mobility status, assessor source.
+
+needCode
+
+Normalized care-need code.
+
+FALL_RISK_HIGH
+
+proposalType
+
+Goal, action, service, referral, monitoring or education.
+
+REFERRAL
+
+priority
+
+Emergency/Urgent/Priority/Routine/Preventive/Information.
+
+PRIORITY
+
+ownerRole
+
+Role accountable for next action.
+
+CARE_MANAGER
+
+approvalRole
+
+Role required to activate.
+
+PHYSIOTHERAPY_LEAD
+
+cadence
+
+Proposed frequency/duration.
+
+Configurable after assessment.
+
+reviewRule
+
+When outcome is reviewed.
+
+After provider report or within plan review window.
+
+reasonCode
+
+Plain-language explainability code.
+
+Repeated falls and reduced walking ability.
+
+conflictGroup
+
+Prevents duplicate/incompatible recommendations.
+
+MOBILITY_REHAB
+
+escalationRule
+
+Action when not accepted/completed.
+
+Escalate unresolved priority need.
+
+membershipTags
+
+Optional eligibility indicators after need determination.
+
+HOME_VISIT, CARE_COORDINATION
+
+
+
+No hidden logicReviewers must see the evidence and rule that produced every proposal. “AI recommended this” is not an acceptable reason code.
+
+
+
+7. Cross-assessment Trigger Matrix
+
+Assessment source
+
+Typical trigger
+
+Care-plan action
+
+Referral behavior
+
+BEIA pre-care
+
+New dependency, functional support, social or caregiver need.
+
+Create provisional needs and onboarding actions; schedule CGRA where required.
+
+Referral remains provisional until professional verification when clinical.
+
+CGRA baseline
+
+Verified clinical/functional risk, red flag or care need.
+
+Create first approved comprehensive care plan.
+
+Generate discipline-specific referrals with evidence package.
+
+Weekly monitoring
+
+New Amber/Red signal, missed care, symptom or caregiver issue.
+
+Create short action, alert, focused review or event-triggered pathway.
+
+Do not duplicate active referral; escalate unresolved acceptance.
+
+During-care review
+
+Goal off track, deterioration, ineffective service or new need.
+
+Modify/intensify/step down/continue/reassess.
+
+Renew, redirect or close referral based on outcome.
+
+Event-triggered review
+
+Fall, hospitalization, medication incident, sudden change or safeguarding concern.
+
+Immediate corrective actions and care-plan amendment.
+
+Urgent/priority referral as governed by event module.
+
+Post-care assessment
+
+Unresolved risk, transition need or unsafe closure.
+
+Create transition/continuity plan or block closure.
+
+Transfer referral with receiving-party acceptance.
+
+Annual reassessment
+
+Yearly change, preventive need and renewed baseline.
+
+Renew goals, services and cadence for next year.
+
+Close outdated referrals; create new annual referrals.
+
+
+
+8. Clinical and Functional Domain Referral Matrix
+
+How to use the matricesThese rows define candidate pathways, not automatic clinical orders. Exact thresholds come from the active assessment/red-flag definitions. The reviewer considers severity, trend, member goals, current treatment, availability, consent and contraindications.
+
+
+
+8.1 Medical complexity and chronic-condition management
+
+Finding pattern
+
+Priority
+
+Care-plan response
+
+Candidate referral/service
+
+Default owner
+
+Stable controlled conditions; preventive gaps
+
+Preventive
+
+Maintain monitoring and education; confirm routine follow-up and records.
+
+Primary-care/doctor review when due; diagnostics only when ordered.
+
+Care manager
+
+Multiple conditions or increasing utilization
+
+Priority
+
+Comprehensive medical review; reconcile specialists and care goals.
+
+Physician/geriatric review; nursing assessment as indicated.
+
+Clinical coordinator
+
+Poor control or clinically significant deterioration
+
+Urgent/Priority
+
+Escalate for licensed review; intensify monitoring per approved protocol.
+
+Doctor/appropriate specialist; nursing follow-up.
+
+Clinical lead
+
+Recent hospitalization/discharge
+
+Priority/Urgent
+
+Discharge reconciliation, pending tests, warning signs and transition plan.
+
+Doctor/nurse; hospital coordination; therapy/nutrition as discharge indicates.
+
+Transition owner
+
+Emergency red flag
+
+Emergency
+
+Activate emergency pathway; do not continue routine recommendation flow.
+
+Emergency services/authorized clinician.
+
+Emergency owner
+
+
+
+8.2 Medication safety
+
+Finding pattern
+
+Priority
+
+Care-plan response
+
+Candidate referral/service
+
+Default owner
+
+Reliable self-management; current list available
+
+Preventive
+
+Maintain verified medication list and education.
+
+Routine prescriber/pharmacy review as due.
+
+Care manager
+
+Missed doses/reminder need
+
+Priority/Routine
+
+Medication reminder plan, adherence barriers and teach-back.
+
+Nurse/pharmacist/prescriber when clinically required.
+
+Care manager
+
+Polypharmacy/duplicate or unclear medicines
+
+Priority
+
+Formal medication reconciliation; identify prescribers and current indications.
+
+Doctor/pharmacist/nurse per policy.
+
+Clinical coordinator
+
+Side effect, interaction concern or recent change
+
+Urgent/Priority
+
+Prompt licensed review; document onset and current instructions.
+
+Prescriber/pharmacist; emergency pathway if severe.
+
+Clinical lead
+
+Administration dependence
+
+Priority
+
+Define authorized administrator, schedule, storage and missed-dose escalation.
+
+Nursing/caregiver service; prescriber review.
+
+Care manager
+
+
+
+8.3 ADL and IADL independence
+
+Finding pattern
+
+Priority
+
+Care-plan response
+
+Candidate referral/service
+
+Default owner
+
+Independent with preventive support
+
+Preventive
+
+Wellness, environmental support and periodic review.
+
+No mandatory referral; optional therapy/wellness.
+
+Care manager
+
+New assistance in one or more activities
+
+Priority
+
+Task-specific support plan; identify reversible barriers and safe technique.
+
+Physiotherapy/occupational therapy/nursing as relevant.
+
+Functional lead
+
+Increasing dependency or unsafe transfer
+
+Priority/Urgent
+
+Immediate support coverage, equipment review and caregiver training.
+
+Physiotherapy/OT/nursing/doctor as indicated.
+
+Care manager + clinician
+
+Financial/phone/transport difficulty
+
+Routine/Priority
+
+Supported decision-making, transport, digital assistance and fraud safeguards.
+
+Social work/concierge/safeguarding where concern exists.
+
+Care manager
+
+Care gap leaves essential ADL unmet
+
+Urgent/Priority
+
+Temporary coverage and escalation until safe support is active.
+
+Home-care/caregiver/nursing service.
+
+Operations owner
+
+
+
+8.4 Mobility, falls and rehabilitation
+
+Finding pattern
+
+Priority
+
+Care-plan response
+
+Candidate referral/service
+
+Default owner
+
+Fear of falling without recent fall
+
+Preventive/Priority
+
+Balance, environment and confidence plan.
+
+Physiotherapy assessment; home safety review.
+
+Physiotherapy lead
+
+One fall or mobility deterioration
+
+Priority
+
+Focused fall review, footwear/equipment/environment check.
+
+Physiotherapy; doctor/nurse if symptoms/injury.
+
+Care manager
+
+Repeated falls or injury
+
+Urgent/Priority
+
+Event-triggered review, supervised mobility plan and urgent clinical evaluation as indicated.
+
+Doctor/nurse/physiotherapy; diagnostics when ordered.
+
+Clinical lead
+
+Walking-aid or transfer need
+
+Priority
+
+Assess correct device, fit, technique and caregiver training.
+
+Physiotherapy/OT/equipment provider.
+
+Functional lead
+
+Unable to mobilize safely
+
+Urgent
+
+Immediate safe-care arrangement and clinical review.
+
+Doctor/nurse/rehabilitation; emergency if acute.
+
+Clinical owner
+
+
+
+8.5 Cognition and decision support
+
+Finding pattern
+
+Priority
+
+Care-plan response
+
+Candidate referral/service
+
+Default owner
+
+Mild memory concern; function preserved
+
+Priority/Routine
+
+Verify history, medication, sensory factors and monitoring plan.
+
+Doctor/cognitive professional per pathway.
+
+Clinical coordinator
+
+Functional impact, getting lost or financial errors
+
+Priority/Urgent
+
+Safety plan, capacity-sensitive support, identification and family/proxy review.
+
+Doctor/cognitive specialist; social work/safeguarding if exploitation risk.
+
+Clinical lead
+
+Acute confusion or sudden change
+
+Urgent/Emergency
+
+Treat as acute change; event/emergency pathway.
+
+Emergency/doctor/nurse.
+
+Emergency owner
+
+Known cognitive impairment with caregiver strain
+
+Priority
+
+Structured routine, supervision, respite and caregiver education.
+
+Doctor/cognitive service/counselor/respite provider.
+
+Care manager
+
+Consent/capacity uncertainty
+
+Priority
+
+Pause non-urgent high-impact decisions and obtain authorized review.
+
+Qualified clinician/legal process per policy.
+
+Governance owner
+
+
+
+8.6 Emotional wellbeing, loneliness and behavioral change
+
+Finding pattern
+
+Priority
+
+Care-plan response
+
+Candidate referral/service
+
+Default owner
+
+Loneliness/social isolation
+
+Routine/Priority
+
+Social-contact goal, preferred activities, check-in and transport support.
+
+Counselor/social engagement/community partner.
+
+Care manager
+
+Persistent low mood/anxiety/sleep problem
+
+Priority
+
+Validated review per approved pathway, support and monitoring.
+
+Mental-health professional/doctor.
+
+Mental-health lead
+
+Behavioral change affecting safety or care
+
+Urgent/Priority
+
+Clinical evaluation, caregiver support and trigger tracking.
+
+Doctor/mental-health/cognitive service.
+
+Clinical lead
+
+Self-harm or immediate danger concern
+
+Emergency/Urgent
+
+Activate crisis/emergency protocol; do not rely on routine follow-up.
+
+Emergency/crisis/authorized clinician.
+
+Emergency owner
+
+Caregiver-family conflict affecting care
+
+Priority
+
+Mediated care conference, role clarity and safeguarding screen if needed.
+
+Care manager/counselor/safeguarding.
+
+Care manager
+
+
+
+8.7 Nutrition, hydration and swallowing
+
+Finding pattern
+
+Priority
+
+Care-plan response
+
+Candidate referral/service
+
+Default owner
+
+Preventive nutrition need
+
+Preventive
+
+Meal quality, protein/hydration education and monitoring.
+
+Nutritionist/dietitian if available or indicated.
+
+Care manager
+
+Reduced appetite/intake or weight concern
+
+Priority
+
+Document trend, barriers, oral health and meal support.
+
+Nutrition professional; doctor/nurse for medical causes.
+
+Nutrition lead
+
+Swallowing difficulty or recurrent choking
+
+Urgent/Priority
+
+Immediate safety instructions within scope and licensed assessment.
+
+Doctor/speech-swallow professional/nutrition/nurse.
+
+Clinical lead
+
+Severe deterioration/dehydration concern
+
+Urgent/Emergency
+
+Rapid clinical evaluation per red-flag protocol.
+
+Emergency/doctor/nurse.
+
+Emergency owner
+
+Meal access or preparation barrier
+
+Routine/Priority
+
+Meal delivery, caregiver support, shopping/cooking assistance.
+
+Concierge/home-care/community service.
+
+Care manager
+
+
+
+8.8 Continence and toileting
+
+Finding pattern
+
+Priority
+
+Care-plan response
+
+Candidate referral/service
+
+Default owner
+
+Stable manageable symptoms
+
+Routine
+
+Toileting routine, supplies and monitoring.
+
+Nurse/doctor as clinically indicated.
+
+Care manager
+
+New/worsening incontinence
+
+Priority/Urgent
+
+Clinical review, medication/functional/environment assessment.
+
+Doctor/nurse; physiotherapy where relevant.
+
+Clinical coordinator
+
+Night-time falls linked to toileting
+
+Priority
+
+Lighting, route, bedside aids and mobility review.
+
+Physiotherapy/home-safety/nursing.
+
+Care manager
+
+Catheter/stoma care need
+
+Priority
+
+Define trained care, supplies, infection warning signs and escalation.
+
+Nursing/doctor.
+
+Nursing lead
+
+Skin breakdown or infection concern
+
+Urgent
+
+Prompt nursing/medical assessment.
+
+Nurse/doctor.
+
+Clinical lead
+
+
+
+8.9 Vision and hearing
+
+Finding pattern
+
+Priority
+
+Care-plan response
+
+Candidate referral/service
+
+Default owner
+
+Known corrected impairment
+
+Preventive
+
+Confirm aids work, are used and are maintained.
+
+Routine optometry/ophthalmology/audiology as due.
+
+Care manager
+
+New or worsening sensory difficulty
+
+Priority/Urgent
+
+Assess impact on medication, falls, communication and cognition.
+
+Appropriate eye/hearing professional and doctor as indicated.
+
+Clinical coordinator
+
+Aid access/maintenance problem
+
+Routine/Priority
+
+Repair, battery, cleaning, fitting and communication adaptations.
+
+Audiology/optical/vendor/concierge.
+
+Care manager
+
+Sudden severe sensory change
+
+Urgent/Emergency
+
+Activate acute clinical pathway.
+
+Emergency/doctor/specialist.
+
+Emergency owner
+
+
+
+8.10 Bone health and fracture risk
+
+Finding pattern
+
+Priority
+
+Care-plan response
+
+Candidate referral/service
+
+Default owner
+
+Preventive risk
+
+Preventive
+
+Activity, falls prevention and clinician-approved preventive review.
+
+Doctor/physiotherapy; diagnostics when ordered.
+
+Clinical coordinator
+
+Known osteoporosis/fragility history
+
+Priority
+
+Confirm treatment follow-up, fall plan and safe exercise.
+
+Doctor/physiotherapy/nutrition as indicated.
+
+Clinical lead
+
+Recent fracture or new severe pain
+
+Urgent/Priority
+
+Post-fracture transition, pain/function review and rehabilitation.
+
+Doctor/orthopedic/physiotherapy/nursing.
+
+Transition owner
+
+Unsafe activity/equipment after fracture
+
+Priority
+
+Update restrictions, equipment and caregiver technique.
+
+Rehabilitation team/equipment provider.
+
+Functional lead
+
+
+
+8.11 Home safety and emergency readiness
+
+Finding pattern
+
+Priority
+
+Care-plan response
+
+Candidate referral/service
+
+Default owner
+
+Minor hazards
+
+Routine/Preventive
+
+Prioritized modification list and education.
+
+Home-safety assessor/physiotherapy/vendor.
+
+Care manager
+
+Multiple hazards or unsafe bathroom/stairs
+
+Priority
+
+Formal home-safety review and interim precautions.
+
+Physiotherapy/OT/home-modification provider.
+
+Care manager
+
+No reachable emergency contact/records
+
+Priority
+
+Emergency file, contact chain, medication list and access plan.
+
+Care manager/concierge/family.
+
+Care manager
+
+Equipment failure or unsafe environment
+
+Urgent/Priority
+
+Immediate temporary workaround and repair/replacement.
+
+Operations/vendor/clinical reviewer.
+
+Operations owner
+
+Immediate environmental danger
+
+Emergency/Urgent
+
+Remove from danger or activate emergency/safeguarding pathway.
+
+Emergency/safeguarding/operations.
+
+Emergency owner
+
+
+
+8.12 Social support, caregiver capacity and safeguarding
+
+Finding pattern
+
+Priority
+
+Care-plan response
+
+Candidate referral/service
+
+Default owner
+
+Limited social contact
+
+Routine/Priority
+
+Preferred contact schedule, community participation and transport support.
+
+Care manager/social partner/concierge.
+
+Care manager
+
+Caregiver stress or burnout
+
+Priority
+
+Burden review, respite, training and shared-care plan.
+
+Counselor/respite/home-care/clinical team.
+
+Care manager
+
+Caregiver unavailable for essential tasks
+
+Urgent/Priority
+
+Bridge coverage and alternative support plan.
+
+Home-care/nursing/operations.
+
+Operations owner
+
+Possible neglect, abuse or exploitation
+
+Urgent/Emergency
+
+Restricted safeguarding workflow; preserve confidentiality and evidence.
+
+Safeguarding lead/authorized authorities per policy.
+
+Safeguarding lead
+
+Family disagreement without immediate danger
+
+Priority
+
+Care conference, consent and role clarification.
+
+Care manager/clinical lead/legal support if needed.
+
+Care manager
+
+
+
+8.13 Healthcare utilization and coordination
+
+Finding pattern
+
+Priority
+
+Care-plan response
+
+Candidate referral/service
+
+Default owner
+
+Multiple uncoordinated providers
+
+Priority
+
+Create provider map, shared problem list and information-sharing plan.
+
+Care manager/doctor coordinator.
+
+Clinical coordinator
+
+Repeated ER/hospital use
+
+Priority/Urgent
+
+Review causes, discharge gaps, warning signs and access plan.
+
+Doctor/nurse/care-transition team.
+
+Clinical lead
+
+Missed appointments/diagnostics
+
+Priority
+
+Identify access, transport, cost, communication or cognition barriers.
+
+Care manager/concierge/family.
+
+Care manager
+
+Pending result or unresolved discharge action
+
+Urgent/Priority
+
+Assign owner and track to completion.
+
+Clinical coordinator/provider.
+
+Transition owner
+
+
+
+8.14 Technology readiness and access
+
+Finding pattern
+
+Priority
+
+Care-plan response
+
+Candidate referral/service
+
+Default owner
+
+Comfortable with digital tools
+
+Information
+
+Offer digital monitoring/teleconsultation where appropriate and consented.
+
+Product support/care manager.
+
+Care manager
+
+Limited digital ability
+
+Routine
+
+Provide training, simple interface, proxy support or non-digital channel.
+
+Support/concierge/family.
+
+Care manager
+
+No device/internet
+
+Routine
+
+Do not penalize risk score; use phone/home-visit/offline workflow.
+
+Operations/care manager.
+
+Operations owner
+
+Digital monitoring unsafe or unreliable
+
+Priority
+
+Use alternative monitoring and record limitation.
+
+Clinical/care manager review.
+
+Clinical coordinator
+
+
+
+9. Service Catalogue and Delivery Matrix
+
+Service / pathway
+
+Typical purpose
+
+Prerequisites
+
+Default evidence of completion
+
+Review trigger
+
+Care-manager coordination
+
+Plan ownership, scheduling, communication, unmet-need tracking.
+
+Consent and assigned care manager.
+
+Updated plan, completed tasks, communication log.
+
+Any unresolved priority item or plan review.
+
+Doctor / geriatric review
+
+Medical evaluation, diagnosis/treatment decisions, chronic-condition coordination.
+
+Clinical referral, evidence package, consent.
+
+Consult note, orders/recommendations, follow-up date.
+
+New red flag, deterioration, hospital event or annual review.
+
+Nursing assessment/visit
+
+Vitals, medication support, wound/clinical monitoring, education.
+
+Approved scope and clinical referral/order where required.
+
+Visit note, observations, escalation and education record.
+
+Abnormal finding, missed care or goal review.
+
+Physiotherapy / rehabilitation
+
+Mobility, balance, strength, transfers, pain/function and fall prevention.
+
+Functional assessment and safe participation.
+
+Assessment, home program, progress measure.
+
+Fall, function change, plateau or goal completion.
+
+Nutrition service
+
+Nutrition risk, intake, weight, hydration and meal plan.
+
+Clinical context and appropriate referral.
+
+Assessment, plan, monitoring parameters.
+
+Weight/intake change or review due.
+
+Mental wellness / counseling
+
+Mood, anxiety, sleep, adjustment, loneliness and caregiver support.
+
+Consent and risk screening.
+
+Session plan, attendance, risk escalation and outcome.
+
+Deterioration, crisis concern or goal review.
+
+Cognitive assessment pathway
+
+Memory/cognitive concerns and functional impact.
+
+Professional verification and consent/capacity process.
+
+Assessment outcome and next clinical steps.
+
+New confusion, functional decline or annual review.
+
+Caregiver / home-care support
+
+ADL/IADL, supervision, companionship and routine support.
+
+Defined tasks, schedule, competency and consent.
+
+Visit/task record, exceptions and incident report.
+
+Missed service, change in dependency or caregiver burden.
+
+Home-safety assessment/modification
+
+Hazard reduction, bathroom/stair safety, accessibility.
+
+Home access consent and appropriate assessor.
+
+Hazard report, completed modification and verification.
+
+Fall, relocation or new functional limitation.
+
+Emergency readiness
+
+Emergency contacts, medical file, access, escalation and backup.
+
+Verified information and consent.
+
+Emergency plan tested/acknowledged.
+
+Contact change, hospitalization or annual review.
+
+Hospital coordination / transition
+
+Admission/discharge communication and continuity.
+
+Hospital event and data-sharing authority.
+
+Discharge actions reconciled and accepted.
+
+Admission, discharge or unresolved transition item.
+
+Diagnostics coordination
+
+Arrange approved tests and track result.
+
+Authorized order/referral and coverage confirmation.
+
+Appointment/result receipt and clinician review.
+
+Overdue or abnormal result.
+
+Social engagement / concierge
+
+Isolation reduction, transport, errands, appointments and preferred activities.
+
+Member preference and operational availability.
+
+Completed activity/service and feedback.
+
+Loneliness, missed access or goal review.
+
+Assistive equipment
+
+Mobility, transfer, continence, hearing/vision or safety support.
+
+Professional assessment when required.
+
+Delivery, fitting, training and acceptance.
+
+Equipment failure or function change.
+
+Respite / caregiver support
+
+Reduce caregiver burden and ensure continuity.
+
+Care needs, consent and safe handover.
+
+Coverage delivered and caregiver outcome.
+
+Burnout, absence or review due.
+
+Safeguarding pathway
+
+Respond to abuse, neglect, exploitation or serious self-neglect.
+
+Restricted concern record; no routine sharing.
+
+Safeguarding action plan and authorized closure.
+
+Any new evidence or unresolved danger.
+
+
+
+10. Care-manager and Family Actions
+
+Action type
+
+Examples
+
+Activation rule
+
+Boundary
+
+Education
+
+Medication list, fall prevention, warning signs, hydration, equipment use.
+
+Identified need plus appropriate educator.
+
+Education does not replace clinical evaluation.
+
+Scheduling
+
+Book consultations, services, reviews and diagnostics.
+
+Approved referral/action and consent.
+
+Do not represent appointment booking as clinical completion.
+
+Reminders
+
+Medication, hydration, exercise, visits and review due dates.
+
+Member agrees and method is accessible.
+
+Reminder content must follow approved instructions.
+
+Family task
+
+Check-in, accompany visit, provide records, arrange food/transport.
+
+Family role and consent are documented.
+
+Family cannot be assigned clinical tasks outside competence/authority.
+
+Home task
+
+Remove hazard, install support, organize medicines, prepare emergency file.
+
+Clear owner and verification method.
+
+Unsafe modifications require professional/vendor review.
+
+Care conference
+
+Resolve roles, goals, refusal, transition or complex decisions.
+
+Multiple stakeholders or disagreement affects care.
+
+Safeguarding-sensitive information remains restricted.
+
+Unmet-need escalation
+
+Provider unavailable, member cannot afford/access or service declined.
+
+Need remains clinically/operationally relevant.
+
+Never close need only because capacity is absent.
+
+
+
+11. Monitoring, Review and Step-up/Step-down Rules
+
+Situation
+
+Monitoring proposal
+
+Review decision
+
+Stable low-risk need
+
+Routine check at plan review; preventive education.
+
+Continue or close when goal achieved and no unresolved risk.
+
+Moderate dependency or priority need
+
+Weekly/periodic monitoring as configured for the domain.
+
+Continue, modify or refer if no progress.
+
+High clinical risk or recent event
+
+Closer monitoring with named escalation owner.
+
+Intensify, focused reassessment or urgent referral.
+
+Repeated Amber weekly signals
+
+Care-manager review and trend analysis.
+
+Modify plan or initiate during-care/event review.
+
+Red weekly signal
+
+Immediate action per signal rule.
+
+Event-triggered reassessment and plan amendment.
+
+Goal off track
+
+Review barriers, adherence, service fit and target realism.
+
+Modify intervention, target or owner; do not simply extend indefinitely.
+
+Goal achieved
+
+Confirm stability, member preference and residual risk.
+
+Step down, maintenance plan or close goal.
+
+Service ineffective
+
+Verify attendance, quality, diagnosis/need fit and provider feedback.
+
+Change service/provider, refer, reassess or close with reason.
+
+Service declined
+
+Document informed refusal, reason, alternatives and risk communication.
+
+Respect refusal unless emergency/safeguarding duties apply; keep review date.
+
+No provider capacity
+
+Track unmet need and interim risk controls.
+
+Escalate network search; do not remove recommendation.
+
+Annual reassessment due
+
+Recalculate approved scores and review all active goals/services.
+
+Renew, replace or close care-plan components.
+
+
+
+11.1 Care-plan decision definitions
+
+Decision
+
+Meaning
+
+CONTINUE
+
+Current goal/intervention remains appropriate without material change.
+
+MODIFY
+
+Change goal, action, frequency, provider, instructions or monitoring.
+
+INTENSIFY
+
+Increase support or urgency because risk/need has worsened or is unresolved.
+
+STEP_DOWN
+
+Reduce frequency/intensity after sustained improvement and safe review.
+
+PAUSE
+
+Temporarily stop because of hospitalization, refusal, contraindication or external condition; retain review date.
+
+CLOSE
+
+Goal/action/referral is completed, no longer relevant, transferred or declined with documented outcome.
+
+REASSESS
+
+Current evidence is insufficient or materially changed; initiate focused/BEIA/CGRA/event/annual assessment.
+
+
+
+12. Membership Eligibility Guidance
+
+Commercial separationMembership labels are service bundles, not clinical classifications. Eligibility is evaluated only after the care-needs plan is approved. The elder/family chooses among suitable options subject to service availability, consent and transparent pricing.
+
+
+
+Membership / pathway
+
+Possible need pattern
+
+Typical capabilities to validate
+
+Must not be based only on
+
+Essential Care
+
+Independent or mild support; preventive monitoring and coordination.
+
+Annual/periodic review, wellness, reminders, basic coordination and emergency profile.
+
+Low score alone.
+
+Comfort Care
+
+Recurring support needs, medication reminders, physiotherapy or social support.
+
+Care-manager follow-up, selected home/virtual services and family updates.
+
+One domain result without context.
+
+Complete Care
+
+Moderate dependency or multi-domain needs requiring coordinated services.
+
+Dedicated coordination, home visits, professional referrals and closer monitoring.
+
+Automatic threshold purchase.
+
+Premium Care
+
+High dependency/risk, complex coordination or frequent services.
+
+Higher-touch management, nursing/clinical coordination, transition support and rapid escalation capacity.
+
+Critical label without clinical review.
+
+Platinum (NRI)
+
+Family lives away and requires verified local coordination, communication and continuity.
+
+NRI communication, local care manager, visit verification, emergency and hospital coordination.
+
+Geography alone or a clinical score.
+
+Custom / specialist pathway
+
+Needs exceed predefined bundles or require specialty services.
+
+Individually priced/approved services and explicit limitations.
+
+Forcing an unsuitable standard package.
+
+
+
+12.1 Eligibility dimensions
+
+Dimension
+
+Examples
+
+Care intensity
+
+Visit frequency, monitoring cadence, supervision and coordination effort.
+
+Professional mix
+
+Doctor, nursing, physiotherapy, nutrition, counseling, diagnostics and hospital coordination.
+
+Dependency and safety
+
+ADL/IADL assistance, falls, cognition, home safety and emergency readiness.
+
+Family availability
+
+Local support, response time, distance, communication and delegated authority.
+
+Operational complexity
+
+Multiple providers, transitions, equipment, travel and city coverage.
+
+Member preference
+
+Desired services, privacy, language, schedule and affordability.
+
+Service capacity
+
+Available credentialed providers and declared limitations.
+
+Clinical approval
+
+Whether required clinical actions have appropriate oversight.
+
+
+
+13. Referral Lifecycle, Acceptance and Closure
+
+Status
+
+Meaning
+
+Required next action
+
+DRAFT
+
+Generated or manually created; not yet clinically/operationally approved.
+
+Review evidence and consent.
+
+APPROVED
+
+Authorized for sending.
+
+Select eligible provider and prepare referral package.
+
+SENT
+
+Referral transmitted through approved channel.
+
+Track receipt.
+
+RECEIVED
+
+Receiving provider confirms receipt.
+
+Await acceptance/triage.
+
+ACCEPTED
+
+Provider accepts and gives appointment/service plan.
+
+Notify member and track attendance.
+
+DECLINED_PROVIDER
+
+Provider cannot accept.
+
+Record reason; reroute without losing need.
+
+DECLINED_MEMBER
+
+Member declines.
+
+Record informed refusal, alternative and review date.
+
+SCHEDULED
+
+Appointment/service booked.
+
+Send accessible confirmation/reminder.
+
+IN_PROGRESS
+
+Assessment/treatment/service underway.
+
+Track interim findings where authorized.
+
+RESULT_RECEIVED
+
+Provider result/report received.
+
+Route to authorized reviewer.
+
+ACTIONED
+
+Result incorporated into care plan.
+
+Communicate approved actions.
+
+CLOSED
+
+Referral question resolved or appropriately transferred/declined.
+
+Record outcome and closure evidence.
+
+CANCELLED
+
+Referral cancelled with authorized reason.
+
+Determine whether need remains unmet.
+
+OVERDUE
+
+Required milestone missed.
+
+Escalate to assigned owner.
+
+REOPENED
+
+New evidence or unresolved need requires renewed action.
+
+Return to appropriate status with reason.
+
+
+
+13.1 Minimum referral package
+
+• Elder identity and contact details appropriate to the referral and consent.
+
+• Referral reason and specific clinical/functional question to be answered.
+
+• Relevant assessment findings, trends, red flags and incident information.
+
+• Current diagnoses, medication/allergy information and recent reports where authorized.
+
+• Communication, mobility, cognition, language and accessibility needs.
+
+• Urgency, requested response, referring professional and accountable care manager.
+
+• Data-sharing consent/proxy basis and restricted-information handling.
+
+• Expected result format and how urgent findings should be escalated.
+
+14. Conflicts, Duplicates and Contraindication Controls
+
+Control
+
+Required behavior
+
+Duplicate referral
+
+Detect same discipline/question within active period; show existing status and allow justified duplicate only.
+
+Duplicate service
+
+Do not create overlapping identical visits unless explicitly approved for coverage/intensification.
+
+Conflicting instructions
+
+Flag inconsistent mobility, diet, medication or monitoring instructions for professional reconciliation.
+
+Already treated need
+
+Show active intervention and recent outcome before proposing another.
+
+Contraindication/precaution
+
+Require professional review when assessment data indicates restriction or uncertain safety.
+
+Missing prerequisite
+
+Do not activate service requiring order, consent, equipment or clinical clearance until present.
+
+Provider scope mismatch
+
+Route only to credentialed providers with approved service scope.
+
+Family request conflicts with elder preference
+
+Prioritize valid elder consent/capacity process and document disagreement.
+
+Commercial conflict
+
+Do not suppress a lower-cost suitable option or exaggerate risk to promote a package.
+
+Incomplete evidence
+
+Create verification task and mark recommendation provisional.
+
+Stale assessment
+
+Require focused or comprehensive reassessment when data is no longer valid for the decision.
+
+Unresolved emergency
+
+Block routine plan publication until emergency workflow ownership is confirmed.
+
+
+
+15. Human Review, Overrides and Explainability
+
+Proposal type
+
+Minimum approval
+
+Emergency/urgent escalation
+
+Role defined by emergency protocol; cannot be silently dismissed.
+
+Medical referral or clinical monitoring
+
+Licensed clinician or delegated role permitted by policy.
+
+Medication action
+
+Appropriate prescriber/pharmacist/nurse role; no unauthorized changes.
+
+Physiotherapy/rehabilitation plan
+
+Qualified rehabilitation professional.
+
+Nutrition/mental-health specialist plan
+
+Qualified professional for the discipline.
+
+Safeguarding action
+
+Authorized restricted safeguarding role.
+
+Caregiver, concierge, transport or social action
+
+Designated care-management/operations role.
+
+Membership eligibility
+
+Authorized operations/commercial role after care-plan approval; clinical claims remain governed.
+
+Plan publication
+
+Care-plan owner plus required clinical sign-offs for included actions.
+
+
+
+15.1 Override requirements
+
+Override action
+
+Required record
+
+Approve as proposed
+
+Reviewer, date, scope and confirmation of evidence.
+
+Modify
+
+Changed fields, reason and reviewer qualification.
+
+Reject
+
+Reason code, safety consideration and alternative/unmet need.
+
+Defer
+
+Missing evidence, responsible owner and due date.
+
+Downgrade priority
+
+Clinical rationale; red-flag rules may require second review.
+
+Upgrade priority
+
+Reason and revised response owner.
+
+Close without completion
+
+Refusal, transfer, contraindication, duplicate or no longer relevant; residual risk documented.
+
+Rule exception
+
+Exception reason, approving governance role and review date.
+
+AI draft edited
+
+Final human-approved text retained; AI draft need not be exposed as clinical source.
+
+
+
+Explainability sentenceEach proposal should be expressible as: “Because [verified finding/change], BeFine proposes [action/referral] at [priority] to achieve [goal], with [owner] reviewing by [date].”
+
+
+
+16. Member and Family Communication
+
+Audience
+
+Must include
+
+Must avoid
+
+Elder/member
+
+Need in plain language, proposed action, benefit, burden, alternatives, cost/coverage status when known, consent and next step.
+
+Fear-based sales, unexplained scores or guaranteed outcomes.
+
+Family/proxy
+
+Authorized summary, role, tasks, escalation instructions and how progress will be reported.
+
+Information outside consent or restricted safeguarding data.
+
+Caregiver
+
+Task instructions, schedule, safety precautions, what to record and when to escalate.
+
+Diagnosis/treatment decisions outside scope.
+
+Provider
+
+Focused referral question, relevant evidence, accessibility and urgency.
+
+Entire record when not necessary.
+
+Internal operations
+
+Service details, ownership, due dates, capacity and exceptions.
+
+Clinical interpretation beyond role.
+
+Clinical reviewer
+
+Full relevant evidence, trends, source reliability and open alerts.
+
+Commercial pressure or hidden ranking.
+
+
+
+16.1 Refusal and shared decision-making
+
+• Record what was proposed, who explained it, the member’s understanding and the stated reason for refusal.
+
+• Offer clinically acceptable alternatives and document residual risk.
+
+• Do not label a member “non-compliant” without describing barriers such as cost, access, fear, culture, cognition, side effects or caregiver limitations.
+
+• Review refusal when circumstances change or at the next appropriate assessment.
+
+• Follow emergency, capacity and safeguarding policy where refusal creates immediate serious danger or legal duties.
+
+17. Backend Data Contract and Rules Engine
+
+Entity
+
+Purpose / key fields
+
+CareNeed
+
+needId, clientId, domainCode, findingCode, severity, evidenceRefs, confidence, status, createdFromAssessmentId.
+
+CarePlan
+
+planId, clientId, version, status, effectiveFrom/To, ownerUserId, baselineIds, approvalState.
+
+CareGoal
+
+goalId, needId, goalCode, personalizedText, baselineValue, targetValue, measure, dueDate, priority, agreementState.
+
+CareIntervention
+
+interventionId, goalId/needId, type, serviceCode, cadence, duration, instructions, owner, provider, prerequisites.
+
+Referral
+
+referralId, needId, disciplineCode, question, urgency, status, providerId, consentId, sent/accepted/result/closed timestamps.
+
+MonitoringRule
+
+indicator, source, cadence, thresholdRuleId, escalationOwner, reviewDate.
+
+RecommendationRule
+
+ruleId, version, triggers, exclusions, output template, priority, approval role, conflict group and reason code.
+
+RecommendationProposal
+
+proposalId, ruleId/version, evidenceRefs, generatedAt, status, reviewer, decision and rationale.
+
+CarePlanReview
+
+reviewId, planVersion, assessmentId, goal outcomes, service outcomes, decision and next review.
+
+UnmetNeed
+
+needId, reason, severity, interim controls, escalation owner and review date.
+
+ProviderCapability
+
+providerId, serviceCode, credentials, geography, capacity, accessibility and active status.
+
+ConsentRecord
+
+scope, parties, proxy basis, validFrom/To, restrictions and withdrawal.
+
+ClinicalOverride
+
+object type/id, prior value, new value, reason, reviewer, timestamp and second approval where required.
+
+CommunicationRecord
+
+audience, summary type, channel, consent basis, sent/acknowledged/teach-back status.
+
+AuditEvent
+
+actor, action, object, before/after, rule version, reason and timestamp.
+
+
+
+17.1 Rules-engine requirements
+
+• Deterministic evaluation for scoring, red flags and recommendation triggers.
+
+• Immutable rule versions for published plans and reproducible historical results.
+
+• Priority ordering that processes emergency and restricted safeguarding rules first.
+
+• Idempotent generation so rerunning the same inputs does not create duplicate proposals.
+
+• Conflict-group and active-referral checks.
+
+• Provisional output when source assessment is incomplete or unsigned.
+
+• Explicit no-recommendation reason when a rule is excluded.
+
+• Safe fallback to human-review task on engine failure or unknown configuration.
+
+• No large-language-model output in scoring, red-flag, eligibility or approval logic.
+
+17.2 Example rule payload
+
+{  "ruleId": "BF-RM-MOB-001",  "version": "1.0",  "trigger": {"findingCode": "REPEATED_FALLS"},  "proposal": {"type": "REFERRAL", "discipline": "PHYSIOTHERAPY"},  "priority": "PRIORITY",  "approvalRole": "CLINICAL_REVIEWER",  "reasonCode": "REPEATED_FALLS_AND_MOBILITY_RISK",  "conflictGroup": "MOBILITY_REHAB",  "reviewRule": "AFTER_PROVIDER_RESULT"}
+
+18. Notifications, Dashboards and Reporting
+
+Surface
+
+Required content
+
+Care-manager dashboard
+
+New proposals, approval state, overdue referrals, unmet needs, pending results, goals off track and review due dates.
+
+Clinical dashboard
+
+Urgent/priority clinical proposals, evidence, red flags, incomplete verification and sign-off queue.
+
+Service-network dashboard
+
+Approved referrals by service/geography, capacity, acceptance, decline reasons and overdue milestones.
+
+Family/member dashboard
+
+Approved plan summary, goals, upcoming services, assigned tasks, progress and contact path; no hidden clinical drafts.
+
+Executive/quality dashboard
+
+Recommendation volumes, acceptance, time to service, completion, unmet need, override rate, outcome and equity indicators.
+
+Notification center
+
+Priority, owner, due date, escalation state and acknowledgement; avoid disclosing sensitive details in insecure channels.
+
+Care-plan report
+
+Needs, goals, interventions, referrals, monitoring, consent, open risks, review date and approval.
+
+Referral report
+
+Reason, urgency, provider, milestone dates, result, action and closure reason.
+
+
+
+18.1 Notification rules
+
+Event
+
+Recipients
+
+Behavior
+
+Emergency proposal
+
+Emergency protocol roles only.
+
+Immediate high-priority alert; acknowledgement and escalation tracking.
+
+Urgent referral approved
+
+Assigned clinical owner, care manager and permitted member/family contact.
+
+Notify through approved channels; track acceptance.
+
+Provider declines
+
+Referral coordinator/care manager.
+
+Reroute and preserve unmet-need severity.
+
+Referral overdue
+
+Assigned owner then escalation hierarchy.
+
+Repeat only per policy; avoid alert fatigue.
+
+Result received
+
+Authorized reviewer and care manager.
+
+Create review task; do not auto-share unreviewed result.
+
+Plan published
+
+Member/family/assigned providers according to consent.
+
+Show effective version and changed items.
+
+Goal off track
+
+Care manager and relevant professional.
+
+Prompt review, not blame message.
+
+Unmet need unresolved
+
+Operations/clinical governance based on severity.
+
+Escalate capacity or alternative pathway.
+
+Consent withdrawn
+
+All affected owners.
+
+Stop future sharing/services within scope and reassess safety obligations.
+
+
+
+19. Security, Privacy and Audit
+
+• Use least-privilege role and relationship-based access to care plans, referrals and sensitive findings.
+
+• Restrict safeguarding, self-harm, capacity, abuse and exploitation records to specifically authorized roles.
+
+• Share only the minimum referral information necessary for the receiving provider’s purpose.
+
+• Record consent scope, proxy basis, expiration, restrictions and withdrawal.
+
+• Encrypt data in transit and at rest using the platform’s approved security architecture.
+
+• Keep immutable audit events for generation, view, approval, modification, sharing, result receipt and closure.
+
+• Do not include sensitive clinical detail in push notification previews, SMS subject lines or insecure channels.
+
+• Prevent commercial roles from editing clinical evidence, urgency or referral rationale.
+
+• Retain historical care-plan versions and rule versions; never overwrite the basis of an earlier decision.
+
+• Apply approved retention, deletion, legal-hold and breach-response policies.
+
+20. Testing, Pilot and Go-live Criteria
+
+20.1 Golden scenarios
+
+Scenario
+
+Expected result
+
+Low total score with emergency red flag
+
+Emergency pathway activates; routine/membership recommendations do not hide it.
+
+Moderate dependency with local family support
+
+Needs and goals reflect support; package is not automatically intensified.
+
+High dependency with no clinical deterioration
+
+Functional services and caregiver support proposed separately from medical referral.
+
+Repeated falls with active physiotherapy referral
+
+Existing referral shown; no duplicate unless reviewer justifies intensification.
+
+Hospital discharge with missing medication list
+
+Reconciliation and transition tasks created; plan marked incomplete until resolved.
+
+Member declines recommended service
+
+Refusal, alternatives, residual risk and review date recorded; no silent closure.
+
+Provider unavailable
+
+Unmet need remains visible; interim control and rerouting created.
+
+Family requests service elder refuses
+
+Consent/capacity workflow governs; family request does not automatically activate service.
+
+Incompatible assessment versions
+
+Numeric comparison withheld; reviewer receives qualitative evidence and mapping warning.
+
+Safeguarding concern
+
+Restricted workflow; routine family communication does not expose concern.
+
+Rule engine unavailable
+
+No fabricated proposals; human review task and safe error state created.
+
+AI summary conflicts with deterministic rule
+
+Deterministic evidence and authorized reviewer prevail; AI text corrected or discarded.
+
+Annual reassessment improves scores but goal remains off track
+
+Plan shows mixed outcome and addresses the unresolved goal.
+
+Referral result received but not reviewed
+
+Referral remains open/pending action; member summary is not updated as final.
+
+Membership downgrade after improvement
+
+Requires safe step-down review and member choice, not automatic cancellation.
+
+
+
+20.2 Minimum go-live gates
+
+• Clinical and operational owners approve every active rule family and service pathway.
+
+• Recommendation generation is reproducible from the same versioned inputs.
+
+• Emergency/red-flag precedence and safeguarding restrictions pass end-to-end tests.
+
+• Duplicate, conflict, stale-data and incomplete-evidence controls are verified.
+
+• Every proposal displays its source evidence and reason code.
+
+• Role-based approval and referral lifecycle work across all supported providers and cities.
+
+• Offline capture/synchronization does not duplicate referrals or lose approval history.
+
+• Member/family communication respects consent and accessibility needs.
+
+• Unmet needs, provider declines and member refusals remain auditable.
+
+• Pilot review measures false-positive/false-negative proposals, override reasons, time to service, completion and adverse events.
+
+• Clinical governance approves pilot results and final production configuration.
+
+
+
+Appendix A. Standard Goal Library
+
+Personalization requirementGoal codes support reporting, but the visible goal must be personalized with the elder’s baseline, preference, measure and time frame.
+
+
+
+Goal code
+
+Domain
+
+Template
+
+Possible measure
+
+GOAL-MED-01
+
+Medical
+
+Maintain agreed monitoring and complete scheduled clinical review.
+
+Monitoring completed; review attendance; unresolved alerts.
+
+GOAL-MED-02
+
+Medical
+
+Reduce avoidable emergency/hospital use through an agreed warning-sign and access plan.
+
+Events, plan use and follow-up completion.
+
+GOAL-MED-03
+
+Medication
+
+Use the verified medication plan safely with agreed support.
+
+Missed doses, reconciliation complete, adverse effects escalated.
+
+GOAL-FUN-01
+
+ADL
+
+Complete [activity] with [level of support] safely.
+
+Independent/help/dependent level and incidents.
+
+GOAL-FUN-02
+
+IADL
+
+Complete or safely delegate [task] using agreed support.
+
+Task completion and error/safety events.
+
+GOAL-MOB-01
+
+Mobility
+
+Move safely within [environment] using agreed aid/support.
+
+Falls, walking/transfer measure and confidence.
+
+GOAL-MOB-02
+
+Falls
+
+Reduce fall exposure and complete agreed fall-prevention actions.
+
+Falls/near-falls and action completion.
+
+GOAL-COG-01
+
+Cognition
+
+Use agreed routines and supports for memory-related tasks.
+
+Missed tasks, getting lost, medication/finance errors.
+
+GOAL-EMO-01
+
+Emotional
+
+Improve or maintain emotional wellbeing through preferred support.
+
+Member-reported measure, participation and crisis flags.
+
+GOAL-SOC-01
+
+Social
+
+Have meaningful social contact at the agreed frequency.
+
+Contacts/activities per week and loneliness result.
+
+GOAL-NUT-01
+
+Nutrition
+
+Meet the agreed food/protein plan safely.
+
+Meal intake, weight trend and professional review.
+
+GOAL-HYD-01
+
+Hydration
+
+Follow the individualized hydration plan.
+
+Documented intake or dehydration warning signs.
+
+GOAL-SWL-01
+
+Swallowing
+
+Eat and drink using the approved safe-swallow plan.
+
+Choking events, adherence and professional review.
+
+GOAL-CON-01
+
+Continence
+
+Follow the agreed toileting/continence plan with dignity and skin safety.
+
+Episodes, skin condition and night-time falls.
+
+GOAL-SEN-01
+
+Sensory
+
+Use and maintain vision/hearing support for safe communication and activity.
+
+Aid use/function and missed communication.
+
+GOAL-HOME-01
+
+Home safety
+
+Complete prioritized home-safety modifications.
+
+Hazards resolved and verification.
+
+GOAL-EMR-01
+
+Emergency
+
+Maintain an accurate emergency file and reachable response plan.
+
+File completeness and contact test.
+
+GOAL-CAR-01
+
+Caregiver
+
+Maintain sustainable caregiver support with planned respite/backup.
+
+Burden result, missed essential care and backup coverage.
+
+GOAL-SVC-01
+
+Care delivery
+
+Receive planned services reliably and address missed care.
+
+Delivered/planned ratio and unresolved gaps.
+
+GOAL-TRN-01
+
+Transition
+
+Complete safe handover after hospitalization/transfer.
+
+Reconciliation, appointments and receiving-party acceptance.
+
+GOAL-TEC-01
+
+Access
+
+Use the preferred accessible communication/monitoring method.
+
+Successful contacts/data capture and support need.
+
+
+
+Appendix B. Referral Order Template
+
+Field
+
+Record
+
+Referral ID
+
+____________________________
+
+Client / elder ID
+
+____________________________
+
+Care-plan ID/version
+
+____________________________
+
+Referral discipline/service
+
+____________________________
+
+Urgency
+
+□ Emergency  □ Urgent  □ Priority  □ Routine  □ Preventive
+
+Specific referral question
+
+____________________________________________________________
+
+Reason / verified findings
+
+____________________________________________________________
+
+Relevant trends/events
+
+____________________________________________________________
+
+Current diagnoses/medicines/allergies
+
+____________________________________________________________
+
+Mobility/cognition/communication needs
+
+____________________________________________________________
+
+Consent / proxy basis
+
+____________________________________________________________
+
+Restrictions / sensitive information
+
+____________________________________________________________
+
+Requested response / result format
+
+____________________________________________________________
+
+Referrer / accountable owner
+
+____________________________________________________________
+
+Provider selected
+
+____________________________________________________________
+
+Sent / received / accepted dates
+
+____________________________________________________________
+
+Appointment / service date
+
+____________________________________________________________
+
+Result received and reviewed
+
+____________________________________________________________
+
+Care-plan action taken
+
+____________________________________________________________
+
+Closure status and reason
+
+____________________________________________________________
+
+
+
+Appendix C. Worked Examples
+
+Example 1: Moderate dependency with repeated falls
+
+Element
+
+Example
+
+Evidence
+
+BEIA indicates assistance with bathing and stairs; CGRA/event review records repeated falls and reduced walking confidence.
+
+Need
+
+High-priority fall and functional-safety need; moderate ADL support need.
+
+Goals
+
+Move safely at home using agreed support; reduce fall exposure; complete prioritized bathroom/stair modifications.
+
+Actions
+
+Temporary supervision for risky activities, home-safety review, equipment check and education.
+
+Referrals
+
+Physiotherapy assessment; clinical review if injury/symptoms/medication factors require it.
+
+Monitoring
+
+Weekly fall/near-fall and service check until stabilized; during-care review after provider assessment.
+
+Membership effect
+
+May support a coordinated/home-visit bundle, but selection occurs only after needs and service capacity are reviewed.
+
+Explainability
+
+Repeated falls and reduced function produced a priority mobility pathway; active referrals are checked to avoid duplication.
+
+
+
+Example 2: Independent elder with social isolation
+
+Element
+
+Example
+
+Evidence
+
+Low dependency and low clinical risk; loneliness reported multiple times weekly; family lives away.
+
+Need
+
+Social connection and reliable local check-in—not high-intensity clinical care.
+
+Goals
+
+Meaningful social contact at an agreed frequency and a tested emergency contact chain.
+
+Actions
+
+Preferred activity plan, scheduled calls/visits, transport support and emergency profile update.
+
+Referrals
+
+Counseling only if emotional assessment indicates; social/concierge service may be sufficient.
+
+Monitoring
+
+Weekly or periodic wellbeing check according to preference and risk.
+
+Membership effect
+
+Could fit Essential, Comfort or Platinum NRI depending on coordination/communication needs; score alone does not select it.
+
+Explainability
+
+The plan responds to isolation and family distance without misclassifying the elder as clinically high risk.
+
+
+
+Example 3: Hospital discharge with medication uncertainty
+
+Element
+
+Example
+
+Evidence
+
+Recent hospitalization; discharge medicines differ from pre-admission list; follow-up appointment pending.
+
+Need
+
+Urgent medication reconciliation and transition coordination.
+
+Goals
+
+Maintain one verified medication list and complete all discharge actions safely.
+
+Actions
+
+Collect discharge documents, confirm prescriber, schedule review, educate on warning signs and track pending tests.
+
+Referrals
+
+Doctor/pharmacist/nurse per approved local pathway; therapy/nutrition if ordered or indicated by functional change.
+
+Monitoring
+
+Close follow-up until reconciliation and appointments are completed.
+
+Plan status
+
+Care plan is amended; unresolved high-priority transition item remains open.
+
+Explainability
+
+A hospital event and conflicting medication evidence trigger the transition pathway; no medication is changed by the platform.
+
+
+
+Example 4: Caregiver breakdown with service capacity gap
+
+Element
+
+Example
+
+Evidence
+
+Essential ADL support depends on one caregiver who is unavailable; no immediate replacement provider has accepted.
+
+Need
+
+Urgent continuity and safety coverage plus caregiver-support plan.
+
+Goals
+
+Ensure essential care tasks are covered every day and establish sustainable backup support.
+
+Actions
+
+Bridge coverage, family/care conference, respite search, task prioritization and monitoring.
+
+Referrals/services
+
+Home-care/nursing based on task scope; social/counseling support for burden.
+
+Unmet need
+
+Capacity gap remains visible with escalation owner and interim controls.
+
+Membership effect
+
+Package level cannot solve absent provider capacity; operations must disclose limitations.
+
+Explainability
+
+Caregiver unavailability creates an urgent operational risk even if the clinical score has not changed.
+
+
+
+Appendix D. Configuration Decisions Requiring Approval
+
+Configuration area
+
+Decision required before production
+
+Urgency SLAs
+
+Exact response and escalation time for each priority and geography.
+
+Clinical thresholds
+
+Approved assessment/red-flag definitions referenced by recommendation rules.
+
+Approval roles
+
+Which roles may approve each action, referral, monitoring rule and plan.
+
+Service catalogue
+
+Active service codes, scope, prerequisites, geography and provider credentials.
+
+Referral disciplines
+
+Supported specialties and the minimum evidence package for each.
+
+Cadence library
+
+Allowed frequency/duration options and clinical/operational limits.
+
+Goal library
+
+Approved goal codes, measures, target ranges and review windows.
+
+Conflict groups
+
+Which referrals/services/actions are duplicates or require reconciliation.
+
+Membership mapping
+
+Capabilities, eligibility tags, exclusions, pricing governance and disclosure.
+
+Provider SLAs
+
+Acceptance, result and closure milestones; decline reasons and rerouting.
+
+Consent rules
+
+Referral sharing, proxy authority, family access and withdrawal behavior.
+
+Safeguarding controls
+
+Restricted access, notification, external reporting and retention.
+
+Unmet-need escalation
+
+Who receives unresolved clinical, capacity, cost and refusal cases.
+
+Communication templates
+
+Approved member/family/provider language and accessibility formats.
+
+Quality indicators
+
+Override rate, referral completion, time to service, unmet need, outcomes and adverse events.
+
+Pilot population
+
+Cities, roles, sample size, exclusion rules, monitoring and stop criteria.
+
+AI boundaries
+
+Permitted summarization/personalization uses and mandatory human review.
+
+Retention and audit
+
+Retention periods, legal hold, access review and export rules.
+
+
+
+
+
+Final Approval and Release Checklist
+
+Approval item
+
+Status / sign-off
+
+Clinical pathways and referral matrices approved
+
+________________________________________
+
+Emergency, urgent and safeguarding precedence approved
+
+________________________________________
+
+Service catalogue and provider scopes validated
+
+________________________________________
+
+Goal library and monitoring cadence approved
+
+________________________________________
+
+Membership eligibility separation approved
+
+________________________________________
+
+Consent, privacy and restricted-access rules approved
+
+________________________________________
+
+Rules engine, explainability and audit tested
+
+________________________________________
+
+Referral acceptance/result/closure workflow tested
+
+________________________________________
+
+Unmet-need and capacity-gap escalation tested
+
+________________________________________
+
+Member/family communications approved
+
+________________________________________
+
+Pilot completed and governance findings resolved
+
+________________________________________
+
+Production release authorized
+
+Name / role / date: ______________________________
+
+
+
+Release conditionNo recommendation or referral rule becomes production-active until its owner, evidence requirements, priority, approval role, service pathway, conflict controls, member communication and audit behavior are approved and tested.
+
+
+

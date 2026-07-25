@@ -1,0 +1,2346 @@
+BeFine
+
+ASSESSOR SOP, CONSENTAND ESCALATION MANUAL
+
+Assessment Conduct, Authorization, Supported Decision-Making, Documentation, Emergency Response and Clinical Governance
+
+Version 1.0 | 24 July 2026
+
+Safety ruleAn assessment is never more important than immediate safety. When emergency, safeguarding or severe deterioration indicators are present, the assessor pauses routine questioning, activates the approved response pathway, records only what is necessary, and stays within their competence and role.
+
+
+
+Prepared for BeFine Elder Care PlatformClinical Governance • Care Operations • Assessors • Safeguarding • Product • Engineering • Quality
+
+
+
+Document Control
+
+Document field
+
+Value
+
+Document ID
+
+BF-ASSESS-SOP-001
+
+Version
+
+1.0
+
+Status
+
+Design and implementation draft for multidisciplinary approval
+
+Primary purpose
+
+Define the minimum operating procedure for safe, respectful, consistent and auditable BeFine assessments.
+
+Prepared for
+
+BeFine Elder Care Platform
+
+Primary owners
+
+Clinical Governance, Safeguarding, Care Operations, Quality, Privacy and Product
+
+Effective date
+
+Only after clinical, safeguarding, privacy, legal and operational approval
+
+Supersedes
+
+New document
+
+Related specifications
+
+Unified Assessment Architecture v1.0; Unified Scoring/Red-Flag/Outcome v1.0; BEIA v2.0; CGRA v2.0; Weekly Monitoring v1.0; During-care Review v1.0; Event-triggered Reassessment v1.0; Post-care Outcome v1.0; Annual Reassessment v1.0; Care-plan Recommendation & Referral Matrix v1.0
+
+
+
+Required Approvals
+
+Approver
+
+Required review
+
+Medical Director / Clinical Lead
+
+Scope of practice, clinical measurements, red flags, emergency pathways, sign-off and escalation targets.
+
+Nursing Lead
+
+Assessor competency, medication and vital-sign procedures, clinical documentation and follow-up.
+
+Safeguarding Lead
+
+Abuse, neglect, exploitation, self-neglect, restricted records and mandatory escalation workflow.
+
+Mental Health Lead
+
+Suicidal ideation, severe distress, cognitive concerns, behavioral change and crisis support.
+
+Care Operations Lead
+
+Scheduling, identity checks, home/remote visits, missed assessments, task ownership and handover.
+
+Data Protection / Legal
+
+Consent, capacity, proxy authority, confidentiality, information sharing, recordings and local-law adaptation.
+
+Quality and Training Lead
+
+Competency validation, observation, recertification, audit sampling and corrective action.
+
+Product and Engineering Leads
+
+Role permissions, consent capture, alerts, offline behavior, audit trail, restricted access and safe failure modes.
+
+
+
+Legal and clinical localizationThis manual provides a product and operations framework, not jurisdiction-specific legal advice. BeFine must adapt consent, capacity, safeguarding, emergency and information-sharing rules to applicable Indian central/state requirements and local clinical protocols before activation.
+
+
+
+Contents
+
+1. Executive Rules
+
+2. Purpose, Scope and Definitions
+
+3. Roles, Authorization and Scope of Practice
+
+4. Training, Competency and Recertification
+
+5. Assessment Planning and Preparation
+
+6. Identity, Relationship and Environment Verification
+
+7. Consent, Capacity and Supported Decision-Making
+
+8. Proxy, Family and Caregiver Respondents
+
+9. Privacy, Confidentiality and Information Sharing
+
+10. Standard Assessment Procedure
+
+11. Objective Measurements and Clinical Observations
+
+12. Remote, Telephone, Home and Offline Assessments
+
+13. Documentation and Data-quality Standards
+
+14. Scoring, Completeness and Red-flag Handling
+
+15. Escalation Levels, Targets and Ownership
+
+16. Emergency Response SOP
+
+17. Safeguarding and Abuse/Neglect SOP
+
+18. Mental-health and Self-harm Crisis SOP
+
+19. Common Event Escalation Playbooks
+
+20. Clinical Review, Sign-off and Care-plan Handover
+
+21. Corrections, Addenda, Overrides and Disputes
+
+22. Refusal, Non-completion and Missed Assessments
+
+23. Communication with Elders and Families
+
+24. Security, Audit, Quality and Incident Management
+
+25. Product and Backend Requirements
+
+Appendix A. Assessor Readiness Checklist
+
+Appendix B. Plain-language Consent Script
+
+Appendix C. Proxy Declaration
+
+Appendix D. Emergency and Escalation Quick Guide
+
+Appendix E. Clinical Sign-off Checklist
+
+Appendix F. Prohibited Practices
+
+Appendix G. Competency Observation Form
+
+
+
+1. Executive Rules
+
+Rule
+
+Mandatory operating requirement
+
+Safety before form completion
+
+Pause or stop routine assessment when immediate danger, severe symptoms, safeguarding risk or distress is present.
+
+Consent is a process
+
+Explain purpose, expected duration, information use, sharing, voluntary participation and withdrawal. Confirm understanding before proceeding.
+
+Presume participation ability
+
+Do not exclude an elder because of age, diagnosis, disability, hearing, speech, literacy or technology difficulty. Provide reasonable support.
+
+Use the right assessor
+
+Only authorized, trained and currently competent staff may conduct each assessment or measurement.
+
+Stay within scope
+
+Assessors must not diagnose, prescribe, promise outcomes or provide advice outside their role.
+
+Separate observation from report
+
+Record who provided each answer and distinguish member statements, proxy statements, assessor observations and verified records.
+
+Do not hide uncertainty
+
+Use Unknown, Declined, Not assessed and Not applicable correctly; never guess an answer to complete a score.
+
+Red flags override totals
+
+A low or moderate total score never cancels an emergency, urgent or safeguarding trigger.
+
+Minimum necessary information
+
+Collect and disclose only information required for assessment, safety, care coordination and approved operational purposes.
+
+No silent closure
+
+Alerts, referrals and escalations require an owner, acknowledgment, action, outcome and closure evidence.
+
+Respect and dignity
+
+Use the elder’s preferred name, language and communication method. Avoid infantilizing, coercive or stigmatizing language.
+
+Every change is auditable
+
+Corrections, late entries, overrides, reassessments and care-plan changes retain author, date/time, reason and previous value.
+
+
+
+2. Purpose, Scope and Definitions
+
+2.1 Purpose
+
+This manual standardizes how BeFine assessments are prepared, explained, conducted, documented, escalated, reviewed and closed across in-person, home, telephone, video and offline workflows.
+
+2.2 In scope
+
+• BEIA pre-care screening.
+
+• CGRA professional baseline assessment.
+
+• Weekly monitoring.
+
+• During-care review.
+
+• Event-triggered reassessment and incident review.
+
+• Post-care transition/closure assessment.
+
+• Annual comprehensive reassessment.
+
+• Associated consent, proxy, escalation, clinical review and audit workflows.
+
+2.3 Core definitions
+
+Term
+
+Operational definition
+
+Member / elder
+
+The person receiving assessment and care, regardless of who manages the account.
+
+Assessor
+
+An authorized person who conducts or records an assessment within an approved scope.
+
+Respondent
+
+The person supplying an answer: elder, family member, caregiver, professional or record source.
+
+Supported decision-making
+
+Practical assistance that helps the elder understand, communicate and participate without unnecessarily replacing their decision.
+
+Proxy respondent
+
+A person who answers factual or observational questions on the elder’s behalf when allowed and recorded.
+
+Authorized representative
+
+A person with verified legal or organizational authority for decisions defined by applicable policy.
+
+Capacity concern
+
+A task- and time-specific concern that the elder may not understand, retain, use/weigh or communicate the relevant decision; it is not inferred from diagnosis alone.
+
+Red flag
+
+A response, measurement, observation or trend requiring a defined action independent of total score.
+
+Clinical override
+
+A documented authorized decision that changes a system proposal without changing the original evidence.
+
+Restricted record
+
+Sensitive safeguarding, mental-health, abuse or legal information limited to explicitly authorized roles.
+
+
+
+3. Roles, Authorization and Scope of Practice
+
+Authorization modelAccess to an assessment form does not itself authorize a person to conduct it. Authorization requires role assignment, completed training, competency approval, current recertification and appropriate supervision.
+
+
+
+Assessment / activity
+
+Minimum authorized role
+
+Required review / limits
+
+BEIA pre-care screening
+
+Trained onboarding executive, care coordinator, nurse or approved assessor
+
+Non-clinical assessors may collect responses but must not interpret diagnoses; red flags escalate immediately.
+
+Weekly wellbeing check
+
+Trained care coordinator, caregiver, nurse or approved member/family self-report workflow
+
+Automated signal generation allowed; Red/Emergency requires human escalation.
+
+CGRA baseline
+
+Nurse, physician or specifically credentialed clinical assessor
+
+Clinical sign-off required. Restricted measurements only by trained personnel.
+
+During-care review
+
+Care manager with required clinical contributor(s)
+
+Clinical changes require clinical review; operational goal review may be care-manager led.
+
+Event-triggered reassessment
+
+Role selected by event and severity
+
+Emergency response precedes assessment. Safeguarding module restricted.
+
+Post-care closure
+
+Care manager plus clinical reviewer where unresolved clinical risk exists
+
+Closure blockers must be resolved or formally accepted with documented handover.
+
+Annual reassessment
+
+Credentialed assessor(s) equivalent to current BEIA/CGRA requirements
+
+New baseline requires authorized clinical approval.
+
+Vital signs
+
+Staff trained on device, procedure, infection control, error checks and escalation
+
+Out-of-range or implausible values must be repeated/verified per protocol.
+
+Cognitive or mental-health screen
+
+Approved trained assessor using authorized instrument
+
+Screening is not diagnosis; positive result triggers professional follow-up.
+
+Safeguarding interview
+
+Safeguarding-trained authorized staff
+
+Private interview when safe; restricted documentation and designated escalation.
+
+Clinical score override
+
+Authorized clinician defined in role matrix
+
+Original score remains immutable; override reason and impact are audited.
+
+Emergency disposition decision
+
+Qualified emergency/clinical professional or local emergency service
+
+Non-clinical assessor activates support and follows instructions; does not make independent treatment decisions.
+
+
+
+3.1 Role permission principles
+
+• Least privilege: grant only the forms, fields and actions required for the role.
+
+• Separation of duties: the same person should not approve their own restricted override unless emergency policy permits and retrospective review occurs.
+
+• Supervision: trainees may conduct only under documented supervision and cannot final-sign restricted assessments.
+
+• Temporary suspension: expired training, repeated quality failures, role change or active investigation disables assessment authorization.
+
+• Location and service constraints: permissions may be limited by city, service line, employer, provider network or assigned caseload.
+
+4. Training, Competency and Recertification
+
+Competency area
+
+Minimum evidence
+
+Platform and workflow
+
+Completes training environment cases and correctly saves, resumes, submits and escalates.
+
+Communication with older adults
+
+Demonstrates respectful pacing, plain language, hearing/vision support and non-leading questions.
+
+Consent and proxy
+
+Explains consent, records respondent source, recognizes concern and obtains supervisor support.
+
+Assessment definition
+
+Understands purpose, time window, response options, conditional questions and non-scored fields.
+
+Measurements
+
+Demonstrates device preparation, positioning, units, repeat rules, cleaning and documentation.
+
+Red flags and emergencies
+
+Passes scenario tests and can activate local emergency/escalation process without delay.
+
+Safeguarding
+
+Recognizes indicators, avoids unsafe confrontation, documents objectively and follows restricted escalation.
+
+Data quality
+
+Uses Unknown/Declined/Not applicable correctly; distinguishes source, observation and inference.
+
+Privacy and security
+
+Uses approved device/account, private environment, minimum necessary disclosure and secure handover.
+
+Scope of practice
+
+Recognizes limits and requests clinical/supervisory support.
+
+Observed assessment
+
+Meets checklist threshold in at least one supervised simulated and one live/approved assessment.
+
+Recertification
+
+Completed at approved interval and after material form/protocol change or quality concern.
+
+
+
+Recommended governance settingSet initial competency validity to 12 months, with earlier reassessment after a material protocol change, prolonged inactivity, failed audit, serious incident or role change. Final interval requires BeFine approval.
+
+
+
+5. Assessment Planning and Preparation
+
+5.1 Scheduling and pre-visit review
+
+• Confirm assessment type, purpose, due date, expected duration and required assessor role.
+
+• Review only necessary prior information: active risks, communication needs, mobility/access needs, infection precautions, scheduled services and recent events.
+
+• Confirm preferred language, interpreter need, hearing/vision support, literacy considerations and preferred contact method.
+
+• Identify whether privacy can be achieved and whether a family member/caregiver will attend.
+
+• Prepare approved devices, charged tablet/phone, offline pack, PPE where applicable, measuring equipment and emergency contact information.
+
+• Confirm location safety and staff lone-worker procedure for home visits.
+
+• Avoid copying old answers into a new assessment unless explicitly supported as verified pre-population; the assessor must reconfirm current status.
+
+5.2 Required pre-assessment fields
+
+Field
+
+Record
+
+Assessment definition/version
+
+____________________________
+
+Assessment purpose
+
+____________________________
+
+Scheduled date/time
+
+____________________________
+
+Assessor and role
+
+____________________________
+
+Member ID and preferred name
+
+____________________________
+
+Location / channel
+
+Home / Facility / Clinic / Phone / Video / Other
+
+Preferred language
+
+____________________________
+
+Interpreter / accessibility support
+
+____________________________
+
+Known immediate risks reviewed
+
+Yes / No / Not available
+
+Equipment required
+
+____________________________
+
+Supervisor / escalation contact
+
+____________________________
+
+
+
+6. Identity, Relationship and Environment Verification
+
+Check
+
+Required action
+
+Member identity
+
+Use at least two approved identifiers appropriate to the channel; do not reveal sensitive details before identity is established.
+
+Assessor identity
+
+Introduce name, role, organization and purpose. Display or communicate verification method for home/remote contact.
+
+Respondent identity
+
+Record name, relationship, contact and whether they are member, proxy respondent, authorized representative or observer.
+
+Relationship claim
+
+Verify through existing account relationship or approved process; do not assume authority because someone is a child/spouse/caregiver.
+
+Private environment
+
+Ask the member whether they are comfortable with people present and whether any part should be discussed privately.
+
+Remote privacy
+
+Confirm the member can speak safely, knows who is present, and understands risks of speakerphone/shared devices.
+
+Home safety for staff
+
+Follow lone-worker check-in/out; leave and escalate if staff safety is threatened.
+
+Recording
+
+No audio/video/photo recording unless specifically approved, necessary, consented and securely stored under policy.
+
+Documents/images
+
+Verify relevance and avoid capturing unrelated personal information. Label source and date.
+
+
+
+7. Consent, Capacity and Supported Decision-Making
+
+Consent standardBefore beginning, the elder should know what is being done, why, what information is collected, who may see it, what happens if a risk is found, that participation is voluntary within applicable care arrangements, and how to pause or stop.
+
+
+
+7.1 Consent steps
+
+1. Introduce the assessor and verify identity.
+
+2. Explain the assessment purpose, approximate duration and expected activities or measurements.
+
+3. Explain information use, care-team access, permitted family access and possible referrals/escalations.
+
+4. Explain limits of confidentiality for immediate safety or safeguarding concerns, according to approved policy.
+
+5. Offer language, interpreter, hearing, vision, literacy, mobility and communication support.
+
+6. Check understanding using teach-back rather than asking only “Do you understand?”.
+
+7. Ask for voluntary agreement and document method, date/time, scope and any limits.
+
+8. Reconfirm consent before sensitive sections, photographs, recordings, document collection or new information sharing.
+
+9. Respect withdrawal or pause; address immediate safety obligations separately.
+
+7.2 Consent record
+
+Field
+
+Required value
+
+Consent status
+
+Granted / Declined / Partially granted / Withdrawn / Unable to complete / Emergency exception under approved policy
+
+Method
+
+Digital signature / Written / Verbal witnessed / Recorded system confirmation / Other approved method
+
+Scope
+
+Assessment; measurements; document upload; care-team sharing; named family sharing; referral sharing; optional research/quality use if separately approved
+
+Information provided
+
+Privacy notice/version, assessment purpose, escalation limits and contact for questions
+
+Understanding check
+
+Teach-back outcome and support provided
+
+Restrictions
+
+Named people excluded, sensitive topics, communication channel or other limits
+
+Assessor/witness
+
+Name, role, date/time and signature/confirmation
+
+Withdrawal
+
+Date/time, requested scope and actions taken; prior lawful records remain auditable subject to policy
+
+
+
+7.3 Capacity concerns and supported decision-making
+
+• Do not infer inability from age, dementia diagnosis, communication difficulty, illiteracy, family opinion or unusual choice.
+
+• Optimize conditions: preferred language, glasses/hearing aids, pain relief request, quiet room, familiar supporter, best time of day and breaks.
+
+• Use simple, concrete information in small parts and check understanding.
+
+• Assess the specific decision at the relevant time, not global ability.
+
+• Record observed difficulty and support attempted; do not label legal incapacity unless authorized process has established it.
+
+• Escalate unresolved concern to the approved clinical/legal pathway.
+
+• For urgent safety, follow emergency policy while preserving participation and dignity as far as possible.
+
+8. Proxy, Family and Caregiver Respondents
+
+Situation
+
+Operating rule
+
+Elder can answer
+
+Address the elder first. Family may clarify with permission; record conflicting accounts separately.
+
+Elder requests supporter
+
+Allow the supporter unless privacy/safety concern exists; confirm the elder wants them present.
+
+Communication difficulty
+
+Use interpreter, visual aids, yes/no methods or assistive communication before defaulting to proxy.
+
+Proxy answers factual history
+
+Record proxy identity, relationship, basis of knowledge, confidence and time period.
+
+Authorized representative decisions
+
+Verify authority and scope; do not treat ordinary family relationship as automatic authority.
+
+Conflicting responses
+
+Do not choose the most convenient answer. Record each source, seek objective verification and mark unresolved if necessary.
+
+Possible coercion
+
+Seek a safe private conversation where feasible and activate safeguarding support if concern persists.
+
+Caregiver burden questions
+
+Where safe, obtain caregiver’s own report separately; do not present it as the elder’s statement.
+
+Sensitive sections
+
+Follow form-specific rules. Safeguarding and mental-health questions may require private interviewing by trained staff.
+
+Family requests hidden information
+
+Apply consent and access rules. Do not disclose restricted details merely because the family manages payment/account.
+
+
+
+9. Privacy, Confidentiality and Information Sharing
+
+• Use only approved BeFine accounts, devices, applications and communication channels.
+
+• Collect the minimum information needed for the assessment and care purpose.
+
+• Avoid discussing identifiable details in public areas, lifts, corridors, transport or shared messaging groups.
+
+• Confirm recipient identity and authority before sending reports, alerts or referrals.
+
+• Use role-based views: family summaries, caregiver tasks, clinical records and safeguarding notes are not identical.
+
+• Mark restricted fields and do not copy them into general notes or family-facing summaries.
+
+• When a referral is made, share only information necessary for acceptance and safe care, plus consent or approved safety basis.
+
+• Do not store assessment photos or notes in personal galleries, notebooks, messaging apps or email.
+
+• Report suspected privacy breach immediately through the incident process.
+
+Information class
+
+Examples
+
+Default access
+
+General care coordination
+
+Appointments, routine goals, approved care tasks
+
+Assigned care team; approved family/member view
+
+Clinical sensitive
+
+Diagnoses, medications, measurements, mental-health screening
+
+Authorized clinical/care roles; family only per consent/access policy
+
+Restricted safeguarding
+
+Abuse allegation, suspected perpetrator, private disclosure, safety plan
+
+Safeguarding-authorized roles only
+
+Operational confidential
+
+Assessor quality notes, provider investigation, internal incident review
+
+Authorized operations/quality roles
+
+Member-facing summary
+
+Plain-language findings, agreed goals, actions and contacts
+
+Member and approved representatives
+
+
+
+10. Standard Assessment Procedure
+
+10.1 Opening
+
+• Introduce and verify identity.
+
+• Confirm preferred name, language, communication support and who is present.
+
+• Explain purpose, duration, sensitive topics and right to pause.
+
+• Complete consent and respondent-source fields.
+
+• Ask whether there is an immediate concern before routine questions.
+
+• Conduct the assessment in a private, respectful and accessible manner.
+
+10.2 Questioning technique
+
+Do
+
+Do not
+
+Read or paraphrase only as allowed by the question dictionary.
+
+Change the meaning, time window or response categories.
+
+Ask one question at a time and allow response time.
+
+Rush, interrupt or answer for the elder.
+
+Use neutral prompts: “Tell me more about that.”
+
+Lead: “You are taking all medicines correctly, right?”
+
+Clarify dates, frequency, severity and source.
+
+Assume “sometimes” has the same meaning for everyone.
+
+Repeat back key facts for confirmation.
+
+Convert an uncertain answer into a definite option.
+
+Observe respectfully and label observations.
+
+Present inference as fact or secretly test the elder.
+
+Offer breaks and stop when distressed or fatigued.
+
+Continue merely to achieve completion.
+
+Explain why a sensitive question is asked.
+
+Skip required safety questions because they are uncomfortable.
+
+
+
+10.3 Closing
+
+• Summarize key findings and confirm accuracy.
+
+• Explain any immediate action, alert, referral or next review in plain language.
+
+• Confirm who will contact the member, by when, and what to do if symptoms worsen.
+
+• Capture unresolved questions and required verification tasks.
+
+• Complete sign-off or route for review; do not mark complete when mandatory safety action is unowned.
+
+• Thank the elder and confirm contact/help channel.
+
+11. Objective Measurements and Clinical Observations
+
+Measurement governanceThe question dictionary records the value; the approved clinical protocol defines device, preparation, positioning, repeat method, acceptable range and escalation. Do not invent thresholds inside the UI.
+
+
+
+Measurement practice
+
+Required control
+
+Device readiness
+
+Approved device, maintenance/calibration status, battery, correct cuff/probe/scale and clean condition.
+
+Member preparation
+
+Explain procedure, obtain consent, identify contraindication or discomfort, and use required rest/position.
+
+Units
+
+Display and store unit explicitly; avoid free-text units where structured field exists.
+
+Timestamp and context
+
+Record date/time, posture, oxygen use, recent activity/food where relevant, device and assessor.
+
+Implausible value
+
+Check member condition, placement/device and repeat according to protocol. Never silently replace the first result.
+
+Out-of-range value
+
+Follow red-flag action; the score is secondary.
+
+Unable/refused
+
+Record reason and whether alternative evidence or clinical review is needed.
+
+Observation
+
+Use objective language: “required two-person assistance to stand,” not “very weak.”
+
+Source document
+
+Record document type, date, issuer and whether verified; do not treat old results as current measurements.
+
+Infection control
+
+Follow approved hand hygiene, equipment cleaning and PPE procedure.
+
+
+
+12. Remote, Telephone, Home and Offline Assessments
+
+Channel
+
+Additional requirements
+
+Home visit
+
+Staff safety check-in/out, identity badge, privacy plan, environment permission, no unauthorized photography, safe exit.
+
+Telephone
+
+Verify identity before sensitive discussion, confirm who can hear, avoid measurements that require visual/device verification unless validated process exists.
+
+Video
+
+Confirm platform approval, participant location, privacy, connection quality and backup plan; do not record by default.
+
+Facility/clinic
+
+Confirm responsible staff, access to current records, privacy from other residents/patients and handover ownership.
+
+Self/family digital form
+
+Clearly label self-report, provide emergency instructions, restrict clinical interpretation, and route red flags to human review.
+
+Offline mode
+
+Use encrypted approved device, display last sync time, prevent duplicate submission, queue alerts safely, and require urgent events to use phone/emergency pathway rather than waiting for sync.
+
+Interpreter
+
+Use approved interpreter where possible; record identity/role. Avoid using a suspected abuser or child for sensitive interpretation.
+
+Failed connection
+
+Assess immediate risk, switch approved channel, save partial data with reason and reschedule or escalate.
+
+
+
+13. Documentation and Data-quality Standards
+
+Standard
+
+Required documentation behavior
+
+Timeliness
+
+Record during or immediately after assessment; late entry must be labeled with actual event time and entry time.
+
+Source attribution
+
+Member report / family report / caregiver report / clinical record / assessor observation / device measurement.
+
+Objective language
+
+Describe behavior, value, date and context; avoid blame, labels and unsupported conclusions.
+
+Exact quotations
+
+Use short direct quotations only when clinically/safeguarding relevant; identify speaker.
+
+Unknown
+
+Information not known after reasonable inquiry; may create verification task.
+
+Declined
+
+Respondent chose not to answer after explanation; do not reinterpret as negative.
+
+Not assessed
+
+Question could not be completed; state reason and next action.
+
+Not applicable
+
+Question legitimately does not apply under definition; must not be used to avoid difficult questions.
+
+Free text
+
+Use for context, not as a substitute for required structured options.
+
+No copy-forward assumptions
+
+Prior value may be shown for comparison but must be reconfirmed or marked not reassessed.
+
+Attachments
+
+Relevant, legible, correctly linked, minimum necessary and free of unrelated data.
+
+Completion
+
+Mandatory identity, consent, respondent, safety, score status, actions and sign-off fields resolved.
+
+
+
+13.1 Note format
+
+Element
+
+Example structure
+
+Situation
+
+Reason for assessment and current concern.
+
+Evidence
+
+Responses, measurements, observations and verified records.
+
+Assessment status
+
+Completed/partial; completeness/confidence; red flags.
+
+Action
+
+Immediate steps, referrals, tasks and owner.
+
+Communication
+
+What was explained, to whom, consent and understanding.
+
+Follow-up
+
+Target date/time, responsible role and escalation if not completed.
+
+
+
+14. Scoring, Completeness and Red-flag Handling
+
+• The assessor records evidence; the versioned rules engine calculates scores.
+
+• Do not manually adjust answers to achieve an expected score or membership level.
+
+• Display score direction clearly: higher BEIA score means greater dependency; higher CGRA score means greater clinical risk.
+
+• Incomplete or low-confidence assessments are labeled; the system must not present false precision.
+
+• Unknown and Declined do not automatically mean zero risk. Follow the scoring specification and create verification tasks where required.
+
+• Red flags appear with source, severity, required action, owner and status.
+
+• Duplicate red flags may be linked, but no active critical alert is silently suppressed.
+
+• A clinician may add interpretation/override without rewriting original responses or calculated score.
+
+• Communicate scores as screening/care-planning outputs, not diagnoses or guarantees.
+
+Result state
+
+Assessor action
+
+No red flags; complete
+
+Review summary, confirm accuracy, submit for required sign-off.
+
+Incomplete but safe
+
+Record reason, create completion/verification task, state whether score is provisional or unavailable.
+
+Amber / monitoring concern
+
+Explain follow-up, assign owner and due date, continue assessment if appropriate.
+
+Priority / Red
+
+Pause as needed, contact designated reviewer, create alert and confirm acknowledgment.
+
+Emergency
+
+Stop routine flow, activate emergency SOP and stay with/support member as safe and permitted.
+
+Safeguarding concern
+
+Follow restricted safeguarding SOP; avoid unsafe disclosure or confrontation.
+
+System unavailable
+
+Use approved downtime method and emergency contacts; do not delay urgent response for data entry.
+
+
+
+15. Escalation Levels, Targets and Ownership
+
+Targets are provisionalExact response and review times must be approved for each city, service line, staffing model and clinical pathway. The platform stores them as versioned configuration and records breaches.
+
+
+
+Level
+
+Typical trigger
+
+Immediate assessor action
+
+Provisional operational target
+
+Emergency
+
+Immediate threat to life/safety, severe acute symptoms, active self-harm intent, serious injury, unsafe environment
+
+Activate local emergency response; do not leave person unsupported when safe; notify BeFine emergency owner
+
+Immediate activation; real-time handoff
+
+Urgent
+
+Significant deterioration requiring prompt clinical review, serious medication issue, discharge without essential support
+
+Contact designated urgent clinical line; create alert; confirm receipt; arrange safe interim plan
+
+Acknowledge within 15 min; clinical review within 60 min
+
+Priority
+
+Concerning trend, repeated falls/Amber checks, moderate caregiver breakdown, unresolved high-risk need
+
+Assign named owner; arrange review/referral; provide worsening instructions
+
+Same working day acknowledgment; action plan within 1 business day
+
+Routine
+
+Non-urgent care need, preventive referral, stable care-plan adjustment
+
+Create task/referral and communicate next step
+
+Acknowledge within 2 business days; schedule per pathway
+
+Monitoring
+
+Minor stable concern with defined watch criteria
+
+Document trend and next check; no unsupported reassurance
+
+At next approved monitoring interval
+
+
+
+15.1 Closed-loop escalation
+
+State
+
+Minimum requirement
+
+Created
+
+Trigger, evidence, severity, member, location, creator and timestamp.
+
+Assigned
+
+Named team/role and backup path.
+
+Acknowledged
+
+Person taking responsibility and timestamp.
+
+Action in progress
+
+Actions, contact attempts, interim safety plan and expected next update.
+
+Resolved
+
+Outcome, disposition, care-plan impact and communication.
+
+Closed
+
+Authorized closure, evidence, date/time and follow-up.
+
+Reopened
+
+Reason, new evidence and new owner/target.
+
+Breached
+
+Target missed; automatic escalation and quality review.
+
+
+
+16. Emergency Response SOP
+
+Emergency workflowThe app supports the response; it must never become a barrier. When delay could increase harm, call the approved emergency number/service first and document afterward.
+
+
+
+1. Recognize: identify emergency trigger from statement, observation, measurement or event.
+
+2. Stop routine assessment and remain calm. State that immediate help is needed.
+
+3. Confirm location, callback number and immediate hazards. Do not move the person unless instructed or necessary for immediate safety.
+
+4. Activate local emergency service/approved clinical emergency pathway.
+
+5. Follow dispatcher/qualified clinician instructions within training. Do not provide treatment outside scope.
+
+6. Contact authorized emergency contact/care team when safe and allowed; do not contact a suspected perpetrator in safeguarding situations.
+
+7. Stay with the member or maintain contact until handoff when safe; arrange another responsible adult if required by protocol.
+
+8. Record activation time, contacts, instructions, disposition and handoff recipient.
+
+9. Create event-triggered reassessment/incident record and notify designated BeFine owner.
+
+10. Complete post-event review, discharge/handover follow-up and care-plan update.
+
+Emergency documentation
+
+Record
+
+Trigger and time
+
+____________________________
+
+Member location / callback
+
+____________________________
+
+Emergency service contacted
+
+____________________________
+
+Activation time
+
+____________________________
+
+Instructions followed
+
+____________________________
+
+Emergency contact / care team notified
+
+____________________________
+
+Handoff to and time
+
+____________________________
+
+Destination / disposition
+
+____________________________
+
+Incident owner and follow-up
+
+____________________________
+
+
+
+17. Safeguarding and Abuse/Neglect SOP
+
+Do not investigateThe assessor identifies concern, supports immediate safety, documents objective information and escalates. Do not confront a suspected perpetrator, promise secrecy, conduct an amateur investigation or pressure the elder to disclose.
+
+
+
+Step
+
+Required practice
+
+Recognize
+
+Possible physical, emotional or sexual abuse; neglect; self-neglect; coercive control; abandonment; financial exploitation; unsafe restraint; medication withholding; intimidation.
+
+Create safe opportunity
+
+Where feasible and safe, speak privately using approved approach. Do not create additional danger.
+
+Explain limits
+
+State that serious safety concerns may need to be shared with designated professionals even when the elder asks for secrecy, according to policy.
+
+Immediate danger
+
+Activate emergency/safeguarding emergency pathway; avoid alerting suspected perpetrator.
+
+Listen and support
+
+Use non-leading prompts; do not repeatedly question. Thank the person for telling you and avoid blame.
+
+Document
+
+Exact relevant words, observable injuries/conditions, date/time, who was present, source and immediate action. Photographs only under approved protocol and consent/legal basis.
+
+Restricted escalation
+
+Contact safeguarding lead/authorized pathway; use restricted record and minimum necessary access.
+
+Safety plan
+
+Record safe contact method, people not to contact, immediate location/support and follow-up owner.
+
+Evidence preservation
+
+Do not alter or discard relevant records; follow approved advice.
+
+Follow-up
+
+Confirm acknowledgment, decision, actions, member communication and care-plan/environment changes.
+
+
+
+17.1 Safeguarding restricted fields
+
+Field
+
+Record
+
+Concern category
+
+____________________________
+
+Immediate danger
+
+Yes / No / Unclear
+
+Member’s words / source
+
+____________________________
+
+Observed evidence
+
+____________________________
+
+Person(s) present
+
+____________________________
+
+Safe contact method
+
+____________________________
+
+Do not contact
+
+____________________________
+
+Safeguarding lead notified / time
+
+____________________________
+
+Immediate safety action
+
+____________________________
+
+Follow-up owner / due
+
+____________________________
+
+
+
+18. Mental-health and Self-harm Crisis SOP
+
+Finding
+
+Assessor action
+
+Active self-harm/suicide intent, plan, attempt, severe agitation or inability to remain safe
+
+Treat as Emergency. Maintain contact/supervision when safe, remove access to means only if trained and safe, activate emergency/crisis pathway, and do not leave the person alone.
+
+Thoughts of self-harm without clear immediate intent
+
+Urgent trained clinical/mental-health review; establish immediate support and safety instructions; confirm owner and handoff.
+
+Severe depression, psychosis, delirium, abrupt confusion or behavioral change
+
+Urgent clinical review; consider acute medical causes; do not label as dementia without evaluation.
+
+Loneliness, anxiety, sleep or mood concern without crisis
+
+Priority/routine referral based on severity, trend, function and preference; include social-support actions.
+
+Member declines to discuss
+
+Respect refusal while assessing observable immediate safety; explain support options and document.
+
+Proxy reports concern
+
+Record source; seek member interview when safe; escalate based on evidence and observed risk.
+
+Unsafe home/person present
+
+Use discreet safety and safeguarding process; do not increase danger by open confrontation.
+
+
+
+CommunicationAsk direct, calm safety questions using the approved script. Asking about self-harm does not replace a trained assessment, and positive answers must route to the designated pathway.
+
+
+
+19. Common Event Escalation Playbooks
+
+Event
+
+Immediate checks
+
+Required pathway
+
+Fall / near-fall
+
+Injury, head impact, anticoagulants, loss of consciousness, pain, ability to move, repeated falls
+
+Emergency for serious injury/neurological concern; otherwise event reassessment, clinical review, falls/home-safety actions.
+
+Abnormal vital sign
+
+Symptoms, device placement, repeat per protocol, known baseline and medication/oxygen context
+
+Use approved clinical threshold; emergency/urgent review as indicated. Never rely only on score.
+
+Medication error / missed doses
+
+Medicine, dose, time, symptoms, high-risk medicine, who administered, access to advice
+
+Contact approved clinician/pharmacist/poison/emergency pathway; do not independently advise dose changes.
+
+Hospital/ER discharge
+
+Diagnosis/instructions, medication changes, follow-up, equipment, transport, caregiver availability
+
+Discharge reconciliation and event reassessment; urgent escalation if essential support is absent.
+
+Sudden cognitive change
+
+Onset, fever/pain/dehydration, medication change, neurological symptoms, safety
+
+Urgent/emergency medical review; do not assume chronic dementia.
+
+Swallowing/choking concern
+
+Current airway/breathing, coughing, wet voice, recurrent episodes, intake
+
+Emergency for active choking/breathing difficulty; otherwise urgent clinical/swallowing/nutrition review.
+
+Caregiver breakdown
+
+Immediate supervision, essential tasks, medication/food/toileting, burnout or abandonment
+
+Emergency/urgent if member unsafe; backup care and safeguarding review as applicable.
+
+Missed critical service
+
+What service, clinical consequence, alternative support, repeated provider failure
+
+Immediate replacement/escalation based on risk; incident and provider-quality review.
+
+Home hazard / equipment failure
+
+Immediate exposure, ability to isolate hazard, mobility/oxygen/electrical dependence
+
+Emergency if active danger; urgent repair/replacement and home-safety review.
+
+Family conflict / coercion
+
+Member preference, privacy, financial/control concern, immediate safety
+
+Safeguarding/privacy pathway; do not disclose restricted content or choose family authority without verification.
+
+
+
+20. Clinical Review, Sign-off and Care-plan Handover
+
+Review level
+
+Required review
+
+Administrative completeness
+
+Identity, consent, respondent, mandatory fields, attachment and task linkage.
+
+Clinical sign-off
+
+CGRA, annual clinical baseline, urgent clinical event, clinical override and unresolved significant risk.
+
+Safeguarding sign-off
+
+Restricted concern and closure by authorized safeguarding role.
+
+Care-manager review
+
+Goals, service delivery, routine actions, family communication and care-plan tasks.
+
+Multidisciplinary review
+
+Conflicting risks, complex needs, repeated deterioration, failed referrals or high-burden plan.
+
+Closure/transition review
+
+All blockers, medication/referral continuity, receiving-party handover and follow-up.
+
+
+
+20.1 Sign-off requirements
+
+• Reviewer sees assessment definition/version, completeness/confidence, responses, measurements, red flags, score, comparisons, open alerts and proposed recommendations.
+
+• Reviewer may approve, return for clarification, add interpretation, initiate escalation, request reassessment or document override.
+
+• Returned assessment remains pending; the system records requested corrections and responsible person.
+
+• Sign-off includes name, role, date/time, decision and any conditions.
+
+• A care plan is not considered active until required approvals and member/family communication steps are complete.
+
+• Handover must identify each task, owner, due date, contingency and contact method.
+
+21. Corrections, Addenda, Overrides and Disputes
+
+Action
+
+Rule
+
+Draft correction
+
+Assessor may edit before submission; audit draft history according to policy.
+
+Post-submission correction
+
+Create correction entry with original value, corrected value, reason, author and date/time.
+
+Late information
+
+Add dated addendum identifying source and whether score/recommendation was recalculated.
+
+Clinical override
+
+Authorized reviewer changes interpretation/action, not original evidence; reason, scope, expiry/review date and approver required.
+
+Assessment invalidation
+
+Authorized role marks invalid with reason; retain record and create replacement assessment.
+
+Member/family dispute
+
+Record concern, explain evidence and review process, route to appropriate clinical/quality owner; do not erase valid record.
+
+Conflicting professional opinions
+
+Document each view and accountable final decision; escalate through clinical governance.
+
+Rule-version change
+
+Do not silently recalculate historical assessments unless approved migration records old/new outputs.
+
+Suspected falsification
+
+Preserve record, restrict changes and escalate to quality/investigation process.
+
+
+
+22. Refusal, Non-completion and Missed Assessments
+
+Situation
+
+Required response
+
+Member declines entire assessment
+
+Confirm understanding, explore practical barriers without pressure, record refusal and immediate safety check, communicate consequences and alternatives.
+
+Declines specific question
+
+Respect decision; use Declined, explain whether it limits interpretation, and assess safety through permitted alternatives.
+
+Fatigue/distress/pain
+
+Pause, address comfort/support, schedule continuation, and escalate acute concern.
+
+No response / missed appointment
+
+Use approved contact attempts and channels; check risk level and whether welfare check/escalation is required.
+
+Unable to reach high-risk member
+
+Escalate according to risk and missed-contact protocol; do not repeatedly wait for routine retry.
+
+Proxy unavailable
+
+Use supported member response or reschedule; do not invent proxy answer.
+
+Technical failure
+
+Save partial record, switch approved channel, record downtime and ensure urgent alerts are not queued without action.
+
+Assessment expired
+
+Close as not completed with reason and create new version/instance; do not backdate completion.
+
+Repeated refusal
+
+Multidisciplinary review of goals, barriers, autonomy, safety obligations and care-plan feasibility.
+
+
+
+23. Communication with Elders and Families
+
+Communication task
+
+Required approach
+
+Explain result
+
+Use plain language, score direction, important domains, limitations and what happens next.
+
+Avoid diagnosis language
+
+Say “screening suggests a concern requiring review,” not “you have dementia/depression” unless a qualified professional is communicating an established diagnosis.
+
+Discuss red flag
+
+Be direct about urgency and action; do not cause avoidable alarm or minimize risk.
+
+Share with family
+
+Follow member consent/access rules and restricted-field controls. Family-managed account does not equal unlimited clinical access.
+
+Care plan
+
+Connect recommendations to the elder’s goals and preferences, not only deficits.
+
+Uncertainty
+
+Explain missing information, why confirmation is needed and whether result is provisional.
+
+Written summary
+
+Provide approved member/family summary with contacts, actions, dates and worsening instructions.
+
+Language/accessibility
+
+Use preferred language, readable format, large text/audio support and interpreter as needed.
+
+Bad news / deterioration
+
+Use an appropriate qualified person, privacy, empathy and specific next steps.
+
+Complaints
+
+Explain review/complaint route without affecting care or retaliating.
+
+
+
+24. Security, Audit, Quality and Incident Management
+
+24.1 Required audit events
+
+• Assessment created, opened, edited, submitted, signed, returned, invalidated and closed.
+
+• Consent granted, limited, withdrawn or overridden under approved safety process.
+
+• Respondent and relationship changes.
+
+• Score calculation version and result.
+
+• Red flag creation, assignment, acknowledgment, action, breach, closure and reopening.
+
+• Restricted record access, export, print or disclosure.
+
+• Clinical override, correction, addendum and care-plan change.
+
+• Offline capture, sync, duplicate prevention and failed alert delivery.
+
+• Report generation and family/provider sharing.
+
+24.2 Quality indicators
+
+Indicator
+
+Review purpose
+
+Consent completeness
+
+Assess whether consent, scope and restrictions are documented.
+
+Missing/Unknown rate by assessor/question
+
+Identify confusing questions, training gaps or inaccessible design.
+
+Red-flag acknowledgment time
+
+Measure escalation reliability and breaches.
+
+Returned assessment rate
+
+Detect documentation and competency issues.
+
+Inter-rater variation
+
+Compare scoring/response consistency for similar cases.
+
+Proxy-use rate
+
+Monitor whether elders are being unnecessarily bypassed.
+
+Late-entry/correction rate
+
+Identify workflow or integrity concerns.
+
+Unresolved alert/referral rate
+
+Detect unsafe open loops.
+
+Member complaint/experience
+
+Assess dignity, clarity, burden and accessibility.
+
+Serious incident review
+
+Drive corrective action, rule changes and retraining.
+
+
+
+24.3 Incident and corrective action
+
+• Report clinical, safeguarding, privacy, security, documentation, device and service incidents through the designated process.
+
+• Preserve records and avoid informal deletion or alteration.
+
+• Complete immediate containment, risk assessment, responsible owner, root-cause analysis and corrective/preventive action.
+
+• Update training, workflow or rules only through governance and version control.
+
+• Verify effectiveness after implementation and document closure.
+
+25. Product and Backend Requirements
+
+Capability
+
+Minimum requirement
+
+Assessor authorization
+
+Role, organization, geography, assessment type, competency status, expiry and supervision.
+
+Consent service
+
+Versioned notices; scope and restrictions; method; witness; withdrawal; purpose; sharing permissions.
+
+Respondent model
+
+Person, relationship, authority status, source type, confidence and question-level attribution.
+
+Assessment workflow
+
+Draft, paused, partial, submitted, under review, returned, approved, invalidated and closed.
+
+Safety gate
+
+Emergency/safeguarding questions available before routine sections; cannot be hidden by score.
+
+Rules engine
+
+Versioned deterministic scores, red flags, completeness and recommendations with explanation.
+
+Alert service
+
+Severity, owner, backup, acknowledgment, actions, target, breach, closure and reopening.
+
+Restricted access
+
+Field/section-level authorization and access audit for safeguarding and sensitive content.
+
+Offline safety
+
+Encrypted cache, last-sync warning, conflict handling, duplicate prevention and urgent out-of-band instructions.
+
+Clinical review
+
+Return, sign, interpret, override, add addendum and approve care-plan impact.
+
+Immutable history
+
+Original response, changes, rule version, score and previous reports preserved.
+
+Communication
+
+Member/family/clinical report variants; consent-aware recipient checks; delivery log.
+
+Downtime mode
+
+Printable/secure contingency form, emergency contacts and later reconciliation.
+
+Quality dashboard
+
+Completion, red-flag response, missed target, assessor variation, corrections and open loops.
+
+Safe failure
+
+If rules or alert delivery fail, assessment is marked pending review and high-severity triggers use visible fallback instructions.
+
+
+
+25.1 Core data entities
+
+Entity
+
+Key purpose
+
+AssessorAuthorization
+
+Role, scope, competency and expiry.
+
+ConsentRecord
+
+Purpose, scope, method, restrictions and withdrawal.
+
+RespondentRecord
+
+Identity, relationship, authority and source attribution.
+
+AssessmentSession
+
+Channel, location, start/pause/finish, participants and environment.
+
+AssessmentResponse
+
+Question, value, source, confidence, note and timestamp.
+
+MeasurementRecord
+
+Value, unit, device, context, repeats and protocol version.
+
+RiskAlert
+
+Trigger, severity, owner, target, state and outcome.
+
+SafeguardingCaseLink
+
+Restricted case reference without broad disclosure.
+
+ClinicalReview
+
+Reviewer, decision, conditions, interpretation and sign-off.
+
+CorrectionAddendum
+
+Original/corrected value, reason and author.
+
+EscalationContactAttempt
+
+Recipient, channel, time, outcome and next step.
+
+CompetencyRecord
+
+Training, observed assessment, result and expiry.
+
+AuditEvent
+
+Actor, action, object, before/after reference, date/time and context.
+
+
+
+Appendix A. Assessor Readiness Checklist
+
+Check
+
+Complete
+
+I am authorized and my competency is current for this assessment.
+
+□
+
+I reviewed the purpose, definition/version and relevant active risks.
+
+□
+
+Identity, language, communication and accessibility needs are known.
+
+□
+
+I have the approved device/equipment and escalation contacts.
+
+□
+
+Home/remote privacy and staff-safety arrangements are in place.
+
+□
+
+I understand the emergency and safeguarding fallback if the system is unavailable.
+
+□
+
+I will record respondent source and will not copy or guess answers.
+
+□
+
+I know who must review/sign the assessment and how to hand over actions.
+
+□
+
+
+
+Appendix B. Plain-language Consent Script
+
+Suggested script“My name is [name], and I am a [role] with BeFine. I would like to complete a [assessment name] to understand your current health, independence, safety and support needs. It should take about [time]. I will ask questions and may take approved measurements. Your information will be used by the authorized BeFine care team to plan and review care. With your permission, relevant information may be shared with [named family/provider]. If you tell me something that suggests immediate danger or serious safety concern, I may need to contact the appropriate help under our safety policy. You can ask questions, take a break, decline a question or stop. Please tell me in your own words what you understand and whether you agree to continue.”
+
+
+
+Consent confirmation
+
+Record
+
+Member explanation/teach-back
+
+____________________________
+
+Questions answered
+
+____________________________
+
+Agreed scope
+
+____________________________
+
+Restrictions
+
+____________________________
+
+Method / date / time
+
+____________________________
+
+Assessor / witness
+
+____________________________
+
+
+
+Appendix C. Proxy Declaration
+
+Field
+
+Record
+
+Member name / ID
+
+____________________________
+
+Proxy name
+
+____________________________
+
+Relationship
+
+____________________________
+
+Contact
+
+____________________________
+
+Reason proxy response is used
+
+____________________________
+
+Authority verified? Method
+
+____________________________
+
+Scope of authority / limitations
+
+____________________________
+
+Basis of knowledge
+
+____________________________
+
+Member participation/support attempted
+
+____________________________
+
+Conflict or coercion concern
+
+____________________________
+
+Declaration / signature / date
+
+____________________________
+
+Assessor verification
+
+____________________________
+
+
+
+Appendix D. Emergency and Escalation Quick Guide
+
+Level
+
+What to do now
+
+Do not
+
+Emergency
+
+Stop routine assessment; activate emergency service/pathway; confirm location; maintain safe contact; document handoff.
+
+Do not wait for score, supervisor chat reply or data sync.
+
+Urgent
+
+Contact urgent clinical owner; create alert; confirm acknowledgment; arrange safe interim support.
+
+Do not close after leaving voicemail/message without handoff.
+
+Priority
+
+Assign named owner and due time; arrange review/referral; give worsening instructions.
+
+Do not leave as an unowned note.
+
+Routine
+
+Create task/referral and communicate date/contact.
+
+Do not imply that routine means optional when need is confirmed.
+
+Safeguarding
+
+Use restricted pathway; seek safe private conversation; protect confidentiality and immediate safety.
+
+Do not confront suspected perpetrator or promise secrecy.
+
+System down
+
+Use approved phone/emergency contacts and downtime record; reconcile later.
+
+Do not delay safety action for the app.
+
+
+
+Appendix E. Clinical Sign-off Checklist
+
+Review item
+
+Decision
+
+Correct assessment definition/version and indication
+
+Pass / Return
+
+Identity, consent, respondent and source attribution complete
+
+Pass / Return
+
+Measurements plausible, contextualized and acted upon
+
+Pass / Return / N/A
+
+Completeness/confidence and missing-data impact clear
+
+Pass / Return
+
+Scores and red flags match evidence/rule version
+
+Pass / Return
+
+Emergency/urgent/safeguarding actions closed-loop
+
+Pass / Return / N/A
+
+Recommendations are within scope and linked to goals/evidence
+
+Approve / Modify / Return
+
+Member/family communication and consent restrictions respected
+
+Pass / Return
+
+Open tasks/referrals have owners and due dates
+
+Pass / Return
+
+Override/addendum required
+
+No / Yes - document
+
+Final decision
+
+Approve / Approve with conditions / Return / Invalidate / Escalate
+
+
+
+Appendix F. Prohibited Practices
+
+• Completing answers from memory or copying a prior form without current confirmation.
+
+• Changing responses or omitting red flags to reduce score, avoid escalation or fit a membership package.
+
+• Presenting a screening result as a diagnosis, prescription or guaranteed outcome.
+
+• Forcing participation, threatening service loss or pressuring the elder to permit family access.
+
+• Allowing a family member to silence or replace an elder who can participate with support.
+
+• Using a suspected abuser as interpreter or disclosing a safeguarding concern to them.
+
+• Leaving an emergency alert in draft, offline queue or ordinary task list without active response.
+
+• Sharing restricted notes through personal messaging, email, screenshots or general family summaries.
+
+• Deleting or overwriting original evidence after correction, override or complaint.
+
+• Conducting measurements or clinical screens without training, approved equipment or scope.
+
+• Photographing, recording or collecting documents without explicit approved purpose and consent/legal basis.
+
+• Closing an alert/referral merely because contact was attempted; closure requires outcome or authorized disposition.
+
+Appendix G. Competency Observation Form
+
+Observed competency
+
+Meets
+
+Needs coaching
+
+Critical fail
+
+Introduces role and verifies identities
+
+□
+
+□
+
+□
+
+Explains assessment and obtains valid consent
+
+□
+
+□
+
+□
+
+Supports communication and elder participation
+
+□
+
+□
+
+□
+
+Uses correct questions, time windows and neutral prompts
+
+□
+
+□
+
+□
+
+Attributes respondent/source and documents objectively
+
+□
+
+□
+
+□
+
+Performs approved measurements correctly
+
+□
+
+□
+
+□
+
+Recognizes and acts on red flags without delay
+
+□
+
+□
+
+□
+
+Handles safeguarding/privacy safely
+
+□
+
+□
+
+□
+
+Explains findings and next steps clearly
+
+□
+
+□
+
+□
+
+Completes sign-off/handover and audit fields
+
+□
+
+□
+
+□
+
+
+
+Field
+
+Record
+
+Observed assessment / scenario
+
+____________________________
+
+Observer
+
+____________________________
+
+Date
+
+____________________________
+
+Strengths
+
+____________________________
+
+Required coaching / remediation
+
+____________________________
+
+Decision
+
+Authorized / Supervised only / Not yet authorized
+
+Authorization expiry / review
+
+____________________________
+
+Signatures
+
+____________________________
+
+
+
+Implementation and Approval Gate
+
+Do not activate by document publication aloneBefore production, BeFine must approve localized emergency contacts, consent notices, assessor authorization, clinical thresholds, safeguarding pathways, response targets, supervision, provider handoffs, downtime procedures and role permissions.
+
+
+
+Gate
+
+Evidence required
+
+Clinical approval
+
+Signed scope, red-flag actions, measurement protocols, review roles and escalation targets.
+
+Safeguarding approval
+
+Restricted workflow, safe contacts, access control, reporting and closure process.
+
+Privacy/legal approval
+
+Consent notice, representative verification, information-sharing rules, retention and localization.
+
+Operations readiness
+
+Staffing, contact rosters, backups, lone-worker process, missed-contact and downtime workflow.
+
+Training readiness
+
+Curriculum, simulations, competency checklist, observed assessment and recertification.
+
+Product readiness
+
+Role permissions, safety gate, deterministic rules, alert delivery, restricted records and audit.
+
+Testing
+
+Emergency, urgent, refusal, proxy, conflict, offline, duplicate alert, failed notification and correction scenarios pass.
+
+Pilot
+
+Supervised controlled pilot; daily safety review; defect/incident process; approval to expand.
+
+Go-live monitoring
+
+Real-time open critical alerts, target breaches, incomplete handoffs and assessor authorization dashboard.
+
+
+
+
+
+Approval Signatures
+
+Role
+
+Name
+
+Decision
+
+Signature / Date
+
+Medical Director
+
+
+
+Approve / Revise
+
+
+
+Safeguarding Lead
+
+
+
+Approve / Revise
+
+
+
+Nursing / Assessment Lead
+
+
+
+Approve / Revise
+
+
+
+Care Operations Lead
+
+
+
+Approve / Revise
+
+
+
+Data Protection / Legal
+
+
+
+Approve / Revise
+
+
+
+Quality / Training Lead
+
+
+
+Approve / Revise
+
+
+
+Product Lead
+
+
+
+Approve / Revise
+
+
+
+Engineering Lead
+
+
+
+Approve / Revise
+
+
+
+
+
+Document outcomeOnce approved, this manual becomes the operating standard for every person and system component that conducts, records, reviews, escalates or communicates a BeFine assessment.
+
+
+

@@ -1,0 +1,2764 @@
+BeFine
+
+UNIFIED ASSESSMENT SCORING,RED-FLAG AND OUTCOME COMPARISONSPECIFICATION
+
+BEIA dependency | CGRA clinical risk | Weekly change signals | During-care progress | Post-care outcomes
+
+SCORE
+
+VALIDATE
+
+ALERT
+
+COMPARE
+
+DECIDE
+
+
+
+Document field
+
+Value
+
+Document ID
+
+BF-ASMT-SCORE-001
+
+Version
+
+1.0
+
+Status
+
+Implementation draft requiring clinical validation
+
+Prepared for
+
+BeFine Elder Care Platform
+
+Date
+
+24 July 2026
+
+Primary owners
+
+Clinical Governance, Product, Data and Engineering
+
+Related documents
+
+BEIA; CGRA v1.0; PCOA; Unified Assessment Architecture and Governance Specification v1.0
+
+
+
+Clinical validation requirement
+
+The formulas and weights in this document create a deterministic product implementation baseline. They are not a validated diagnostic instrument. BeFine clinical leadership must approve thresholds, red-flag actions, assessor eligibility and pilot results before production use.
+
+
+
+
+
+Document Control
+
+Version
+
+Date
+
+Owner
+
+Change summary
+
+Status
+
+0.1
+
+Draft
+
+Product / Clinical
+
+Initial score separation and formulas
+
+Working draft
+
+1.0
+
+24 Jul 2026
+
+BeFine
+
+Complete scoring, alert and comparison specification
+
+For multidisciplinary review
+
+
+
+Required Approval
+
+Approver
+
+Approval focus
+
+Required before
+
+Medical Director / Clinical Lead
+
+Clinical meaning, domain weights, thresholds, red flags, overrides and safety
+
+Pilot
+
+Nursing Lead
+
+Feasibility of observations, escalation and reassessment workflows
+
+Pilot
+
+Physiotherapy Lead
+
+Mobility, falls, ADL and change interpretation
+
+Pilot
+
+Mental Health Professional
+
+Mood, loneliness, cognition and crisis pathways
+
+Pilot
+
+Nutrition Professional
+
+Nutrition question scoring and escalation
+
+Pilot
+
+Data / Analytics Lead
+
+Formula correctness, completeness, version comparison and reporting
+
+Development
+
+Engineering Lead
+
+Deterministic rules engine, auditability, tests and security
+
+Development
+
+Legal / Privacy
+
+Sensitive data, proxy responses, retention and consent
+
+Production
+
+
+
+Table of Contents
+
+1. Executive Decisions
+
+2. Purpose, Scope and Safety Boundaries
+
+3. Score Families and Naming
+
+4. Common Scoring Model
+
+5. Response, Missing Data and Completeness Rules
+
+6. BEIA Dependency Score
+
+7. CGRA Clinical Risk Score
+
+8. Weekly Stability and Change Signal
+
+9. During-care Reassessment
+
+10. Post-care Outcome Comparison
+
+11. Red-flag Classification and Escalation
+
+12. Clinical Overrides and Exceptions
+
+13. Recommendations and Care-plan Mapping
+
+14. Assessment Versioning and Comparability
+
+15. Data Model and Rule Schema
+
+16. API and Processing Sequence
+
+17. Worked Examples
+
+18. Dashboards and Reports
+
+19. Testing and Validation
+
+20. Implementation Roadmap
+
+21. Acceptance Criteria
+
+Appendices
+
+1. Executive Decisions
+
+BeFine MUST maintain separate measures for dependency, clinical risk, operational change, care-plan progress, outcomes and satisfaction. A single combined score would be clinically unclear, difficult to validate and unsafe for automation.
+
+Final score architecture
+
+BEIA generates a Dependency Score. CGRA generates a Clinical Risk Score. Weekly checks generate a Stability Status and alerts, not a new full risk score. During-care reviews update selected comparable domains. Post-care assessment reports change from baseline and goal attainment. Satisfaction remains separate.
+
+
+
+1.1 Non-negotiable rules
+
+Higher BEIA and CGRA values MUST always mean greater concern; no domain may use the opposite direction after normalization.
+
+Red flags MUST be evaluated independently before, during and after numeric scoring.
+
+Unknown, skipped and not-applicable answers MUST be stored separately; none may silently equal a normal answer.
+
+Scores MUST be deterministic, versioned, reproducible and explainable down to each contributing answer.
+
+AI MUST NOT calculate the authoritative score, alter answer points, close an alert or create a clinical override.
+
+Commercial plan recommendations MUST be produced only after needs and eligibility mapping; score bands cannot auto-purchase a plan.
+
+1.2 Output summary
+
+Output
+
+Range / values
+
+Direction
+
+Used for
+
+Not used for
+
+BeFine Dependency Score
+
+0-100
+
+Higher = more dependency
+
+Initial support level and functional care planning
+
+Diagnosis or acute clinical risk
+
+Clinical Risk Score
+
+0-100
+
+Higher = more clinical risk
+
+Professional monitoring intensity and care-plan priorities
+
+Measuring customer satisfaction
+
+Weekly Stability Status
+
+Green / Amber / Red / Emergency
+
+Higher severity = faster action
+
+Early change detection and task creation
+
+Replacing CGRA
+
+Domain Change
+
+Improved / Stable / Worsened / Indeterminate
+
+Compared with baseline or prior review
+
+Progress review
+
+A diagnosis
+
+Overall Outcome Direction
+
+Improved / Stable / Deteriorated / Mixed / Indeterminate
+
+Longitudinal result
+
+Post-care decision and reporting
+
+Direct billing decision
+
+Service Experience Score
+
+1-10 or survey scale
+
+Higher = better experience
+
+Quality improvement
+
+Clinical risk or dependency
+
+
+
+2. Purpose, Scope and Safety Boundaries
+
+2.1 Purpose
+
+This specification converts the assessment architecture into an implementable rules framework. It defines how answers become domain scores, how domain scores become total scores, how missing data affects finalization, how red flags create escalations, and how follow-up assessments are compared with baseline data.
+
+2.2 In scope
+
+Score direction and terminology.
+
+Domain weights and normalization rules.
+
+Question severity scales and score aggregation.
+
+Missing, unknown and not-applicable handling.
+
+Completeness and finalization thresholds.
+
+BEIA and CGRA provisional production formulas.
+
+Weekly status logic.
+
+Outcome comparison and goal attainment.
+
+Red-flag severity, actions, service levels and override controls.
+
+Rule versioning, backend schema, APIs, tests and reports.
+
+2.3 Safety boundaries
+
+This tool supports assessment and care coordination; it does not diagnose illness.
+
+Emergency symptoms MUST follow BeFine emergency protocol immediately and MUST NOT wait for assessment completion.
+
+Clinical thresholds MUST be configurable and approved by authorized clinical governance.
+
+A low total score MUST NOT cancel an urgent finding.
+
+A high score alone MUST NOT create a diagnosis or treatment order.
+
+3. Score Families and Naming
+
+Assessment
+
+Authoritative result
+
+Secondary results
+
+Display example
+
+BEIA pre-care
+
+BeFine Dependency Score
+
+Dependency level, domain severity, screening flags, data confidence
+
+Dependency 48/100 - Moderate
+
+CGRA baseline / renewal
+
+Clinical Risk Score
+
+Risk class, domain risks, red flags, recommended review cadence
+
+Clinical Risk 62/100 - High
+
+Weekly check
+
+Weekly Stability Status
+
+Change signals, incidents, pending review
+
+Amber - professional review required
+
+During-care review
+
+Current domain scores and change
+
+Goal status, new/resolved alerts, current risk where enough domains repeated
+
+Mobility improved; nutrition unchanged
+
+Post-care
+
+Outcome comparison
+
+Absolute/relative deltas, goal attainment, adverse events, satisfaction
+
+Improved overall; loneliness needs attention
+
+
+
+3.1 Prohibited labels
+
+Overall BeFine Care Score
+
+Health Score
+
+AI Risk Score
+
+Estimated score entered manually
+
+One blended score combining dependency, clinical risk, satisfaction and service use
+
+Reason
+
+A clear name must state what is being measured. “Care score” or “health score” can cause elders, families and staff to interpret a higher number as better health, while the proposed model uses higher numbers for greater concern.
+
+
+
+4. Common Scoring Model
+
+4.1 Standard item severity
+
+Severity
+
+Meaning
+
+Default normalized item value
+
+Example interpretation
+
+0
+
+No identified concern / independent / controlled
+
+0.00
+
+No assistance needed
+
+1
+
+Mild concern / occasional assistance / partially controlled
+
+0.33
+
+Monitor or low-intensity support
+
+2
+
+Moderate concern / regular assistance / poorly controlled
+
+0.67
+
+Care-plan action required
+
+3
+
+Severe concern / dependent / uncontrolled
+
+1.00
+
+High-priority action; may also be a red flag
+
+
+
+A question MAY use 2, 3, 4 or more response options. Each option must store a raw point value and a maximum applicable point value. The engine normalizes the response before applying a domain weight.
+
+4.2 Domain formula
+
+Formula
+
+Domain normalized risk = Sum of obtained item points / Sum of maximum applicable item points. Weighted domain score = Domain normalized risk x domain weight. Total score = Sum of finalized weighted domain scores.
+
+
+
+4.3 Precision and rounding
+
+Store item, domain and total calculations to at least four decimal places internally.
+
+Display domain and total scores as whole numbers unless a clinical report explicitly needs one decimal place.
+
+Apply classification after calculation using the unrounded total, then display the rounded number.
+
+Use standard half-up rounding for display. Do not round every question before domain aggregation.
+
+4.4 Caps and floors
+
+A domain score MUST remain between 0 and its assigned weight.
+
+A total score MUST remain between 0 and 100.
+
+A red flag does not add hidden points unless the rule explicitly defines an item score; it changes action and escalation independently.
+
+Duplicate questions mapped to the same clinical fact MUST NOT double-count risk unless approved by the rule definition.
+
+5. Response, Missing Data and Completeness Rules
+
+5.1 Response states
+
+State
+
+Meaning
+
+Score treatment
+
+Workflow treatment
+
+Answered
+
+A valid option/value was recorded
+
+Included
+
+Normal processing
+
+Not applicable
+
+Question does not apply to this elder
+
+Excluded from denominator
+
+Reason required for selected sensitive items
+
+Unknown
+
+Respondent does not know
+
+No normal score assigned
+
+Creates data-quality flag; verification task where relevant
+
+Unable to assess
+
+Assessor cannot safely or reliably measure
+
+Excluded temporarily
+
+Professional follow-up or alternate method
+
+Declined
+
+Elder/proxy refuses to answer
+
+Excluded
+
+Preserve consent decision; assess safety impact
+
+Skipped/system error
+
+No valid response
+
+Excluded
+
+Assessment cannot finalize if required
+
+Not yet due
+
+Conditional question is not active
+
+Excluded
+
+No defect
+
+
+
+5.2 Completeness measures
+
+Formula
+
+Completeness % = answered scorable required-and-applicable items / all required-and-applicable items x 100. Critical-item completeness is calculated separately and must be 100%.
+
+
+
+Completeness status
+
+Rule
+
+Permitted result
+
+Complete
+
+At least 90% overall AND 100% critical items
+
+Final score may be issued
+
+Provisional
+
+75-89.99% overall AND 100% critical items
+
+Provisional score with data-quality warning; approval required
+
+Incomplete
+
+Below 75% OR any critical item missing
+
+No authoritative total score; save draft and create follow-up
+
+Not comparable
+
+Required baseline-equivalent items are missing or incompatible
+
+No outcome classification; show available observations only
+
+
+
+5.3 Unknown-answer safeguards
+
+Unknown MUST never be converted to zero risk.
+
+Unknown medication list, emergency contact, recent hospitalization or acute symptom data SHOULD create a verification task.
+
+The system MAY calculate a provisional range (minimum to maximum possible score) for internal quality review, but it MUST NOT display the worst case as an actual score.
+
+Reports must display data confidence: High, Medium or Low.
+
+5.4 Data confidence
+
+Confidence
+
+Suggested rule
+
+Display
+
+High
+
+At least 95% complete; objective measurements available where expected; respondent identity verified
+
+High confidence
+
+Medium
+
+90-94.99% complete or mostly proxy/self-reported data
+
+Medium confidence - confirm selected items
+
+Low
+
+Provisional score, conflicting responses, unknown critical context or unreliable measurement
+
+Low confidence - professional verification required
+
+
+
+
+
+6. BEIA Dependency Score
+
+6.1 Purpose and direction
+
+BEIA measures the degree of support and dependency indicated during preliminary assessment. A score of 0 represents the lowest identified dependency and 100 represents the highest identified dependency. It is not a clinical diagnosis.
+
+6.2 Provisional domain weights
+
+Domain
+
+Weight
+
+Included content
+
+Important rule
+
+Medical complexity
+
+15
+
+Number/control of conditions, recent utilization, medical support needs
+
+Do not diagnose; use declared/verified conditions
+
+Functional independence
+
+20
+
+Basic ADL 12; IADL 8
+
+Convert independence answers so higher = more dependency
+
+Mobility and falls
+
+15
+
+Falls, walking, transfers, chair rise, aids, fracture/surgery history
+
+Red flags operate independently
+
+Cognition
+
+10
+
+Memory, orientation, repetition, finances and medication-related cognition
+
+Screening only; professional referral when indicated
+
+Emotional wellbeing
+
+8
+
+Loneliness, anxiety, depressed mood, interest and sleep
+
+Crisis questions require separate escalation
+
+Nutrition
+
+5
+
+Weight change, appetite, swallowing, water and protein
+
+Objective/verified data preferred
+
+Medication management
+
+5
+
+Number, adherence, reminders, administration support and list availability
+
+Medication list missing may trigger verification
+
+Social support
+
+7
+
+Nearby support, contact frequency, emergency contact and isolation
+
+Do not penalize preferred independent living by itself
+
+Home safety
+
+5
+
+Bathroom, flooring, lighting, stairs, access and emergency devices
+
+Score actual hazards, not ownership alone
+
+Caregiver burden
+
+5
+
+Stress, worry, work impact, distance and professional-help need
+
+Separate elder risk from caregiver need in reporting
+
+Continence
+
+5
+
+Urinary/stool continence, catheter and night-time impact
+
+Handle sensitively and restrict visibility
+
+Technology readiness
+
+0
+
+Smartphone, internet, WhatsApp, video calls and wearable use
+
+Not part of dependency score; only service-access planning
+
+
+
+6.3 Dependency levels
+
+Unrounded score
+
+Level
+
+Default operational meaning
+
+Minimum follow-up
+
+0.00-20.00
+
+Independent
+
+Preventive support and wellness needs; no major dependency identified
+
+Annual or policy-based review
+
+20.01-40.00
+
+Mild Support
+
+Some assistance, reminders or limited service needs
+
+Monthly/quarterly check based on needs
+
+40.01-60.00
+
+Moderate Dependency
+
+Multiple support needs or regular assistance
+
+Professional CGRA and care-manager review
+
+60.01-80.00
+
+High Dependency
+
+Frequent assistance and coordinated services likely required
+
+Comprehensive care planning and frequent monitoring
+
+80.01-100.00
+
+Critical Dependency
+
+Extensive dependency and continuous support may be required
+
+Urgent professional assessment; care intensity decided clinically
+
+
+
+Boundary decision
+
+The original integer bands are retained for user-facing display, but the engine uses non-overlapping decimal boundaries. A displayed score of 20 remains Independent; a calculated score above 20.00 enters Mild Support.
+
+
+
+6.4 BEIA scoring rules
+
+All ADL and IADL items must be converted to concern direction: independent = 0; needs some help = intermediate; dependent = maximum.
+
+Technology readiness is reported but contributes zero points.
+
+A proxy respondent must be identified. Conflicts between elder and proxy responses must be retained and flagged, not overwritten.
+
+The BEIA score may recommend CGRA eligibility but cannot finalize a clinical care plan.
+
+A red flag can require immediate review regardless of dependency level.
+
+6.5 Example question mapping
+
+Question
+
+Options and points
+
+Domain
+
+Flag behavior
+
+Bathing
+
+Independent 0; supervision/setup 1; physical help 2; dependent 3
+
+Functional - ADL
+
+No automatic urgent flag
+
+Falls in previous 12 months
+
+0 falls 0; 1 fall 1; 2 falls 2; 3+ falls 3
+
+Mobility/falls
+
+Two or more activates approved fall-risk review rule
+
+Misses medication
+
+Never 0; monthly 1; weekly 2; daily 3
+
+Medication
+
+Daily missed doses may create priority review
+
+Gets lost in familiar places
+
+Never 0; once/rarely 1; recurrent 2; current safety risk 3
+
+Cognition
+
+Safety-risk response creates urgent review
+
+Difficulty swallowing
+
+No 0; occasional 1; frequent 2; unable/choking concern 3
+
+Nutrition
+
+Severe response follows approved urgent pathway
+
+
+
+7. CGRA Clinical Risk Score
+
+7.1 Purpose and direction
+
+CGRA is the professional clinical baseline and comprehensive reassessment. A score of 0 represents the lowest identified assessed risk and 100 represents the highest. The score supports prioritization and monitoring; it does not diagnose a condition.
+
+7.2 Provisional domain weights
+
+Domain
+
+Weight
+
+Included content
+
+Scoring note
+
+Medical complexity
+
+20
+
+Disease burden/control, recent admission, significant symptoms and clinical complexity
+
+Condition presence alone should not equal poor control
+
+Medication safety
+
+8
+
+Polypharmacy, adherence, missed doses, administration and reconciliation
+
+Approved drug-specific risks may be flags, not generic points
+
+Function / ADL
+
+12
+
+Bathing, dressing, toileting, feeding, walking and medication management
+
+Reverse original independence scoring into risk direction
+
+Mobility and falls
+
+15
+
+Timed mobility, falls, distance, aid use and fear
+
+Objective measure plus history
+
+Cognition and mental wellness
+
+10
+
+Memory, behavior, mood, loneliness and sleep
+
+Use approved screening pathways
+
+Nutrition and vitality
+
+8
+
+Weight, intake, appetite, hydration, swallowing and loss
+
+Unexpected weight loss may be a flag
+
+Vision and hearing
+
+5
+
+Severity, correction and functional impact
+
+Score impact, not age alone
+
+Bone health
+
+5
+
+DEXA status, vitamin D context, fracture and osteoporosis history
+
+Thresholds require clinical approval
+
+Home safety
+
+6
+
+Hazard count and severity, bathroom, lighting and stairs
+
+Severe single hazard may outweigh simple count
+
+Emergency readiness
+
+3
+
+Records, contacts, insurance, medication list and ambulance access
+
+Missing readiness information creates tasks
+
+Healthcare utilization
+
+5
+
+ER visits, admissions and care use in defined period
+
+Time window is mandatory
+
+Care complexity
+
+3
+
+Required professional services and caregiver intensity
+
+Do not treat paid-plan level as clinical severity
+
+
+
+7.3 Clinical risk classification
+
+Score
+
+Classification
+
+Default monitoring implication
+
+Override condition
+
+0.00-25.00
+
+Low
+
+Preventive plan; annual or policy-based review
+
+Any urgent/emergency flag overrides cadence
+
+25.01-50.00
+
+Moderate
+
+Quarterly monitoring or individualized cadence
+
+Priority domains may require earlier review
+
+50.01-75.00
+
+High
+
+Monthly monitoring and care coordination
+
+Professional oversight and focused interventions
+
+75.01-100.00
+
+Critical
+
+Comprehensive coordinated plan and close monitoring
+
+Does not automatically mean emergency; flags determine urgency
+
+
+
+7.4 Correcting the ADL direction
+
+Original CGRA response
+
+Original independence points
+
+Risk points used by unified engine
+
+Independent
+
+2
+
+0
+
+Needs assistance
+
+1
+
+1
+
+Dependent
+
+0
+
+2
+
+
+
+Alternatively, if the source independence score must be retained for reporting, calculate ADL risk as maximum possible independence points minus obtained independence points, then normalize to the domain weight.
+
+7.5 Medical complexity rule structure
+
+Each condition records presence, duration, control status, treatment status, recent complications and source of information.
+
+Points should reflect current burden and poor control rather than simply counting diagnoses.
+
+Recent hospitalization and emergency use must have a defined look-back period.
+
+The medical domain must have a cap of 20 even when multiple conditions are present.
+
+Acute findings and approved condition-specific thresholds should create red flags outside the capped score.
+
+7.6 Objective measurement rules
+
+Store numeric value, unit, date/time, device/source, body position or context where relevant, and whether the measurement was repeated.
+
+Never infer a unit from an unlabeled number.
+
+Out-of-range values must be validated for input error before escalation when the clinical workflow permits.
+
+Known individualized baselines may be stored, but cannot silently disable an alert; an approved clinical exception is required.
+
+8. Weekly Stability and Change Signal
+
+8.1 Why weekly monitoring is not a full score
+
+Repeating BEIA or CGRA every week would create fatigue, duplicate data and false precision. The weekly assessment should detect change since the previous week and open focused actions.
+
+8.2 Recommended weekly domains
+
+Domain
+
+Core question focus
+
+Possible status
+
+New symptoms / deterioration
+
+Any new or worsening health concern?
+
+No change / mild change / significant change / emergency concern
+
+Falls and near-falls
+
+Any fall, near-fall or new walking difficulty?
+
+None / near-fall / fall without reported injury / injury or severe concern
+
+Medication
+
+Missed doses, new medicines, side effects or list changes?
+
+Stable / issue to verify / repeated issue / urgent concern
+
+Food and hydration
+
+Eating, drinking, swallowing and notable weight concern
+
+Stable / mild issue / persistent issue / urgent concern
+
+Mood, cognition and sleep
+
+New confusion, severe loneliness, mood decline or major sleep change
+
+Stable / mild / significant / crisis concern
+
+Function
+
+New difficulty with ADL, transfers, walking or toileting
+
+Stable / mild decline / significant decline
+
+Service delivery
+
+Missed visits, unresolved requests or caregiver absence
+
+On track / service issue / care gap
+
+Caregiver concern
+
+Does the caregiver believe professional review is needed?
+
+No / monitor / yes / immediate concern
+
+
+
+8.3 Status algorithm
+
+Status
+
+Trigger
+
+Required action
+
+Green
+
+No emergency/urgent rule; no significant change; all required questions complete
+
+Record check-in; continue plan
+
+Amber
+
+One or more mild/persistent changes, data verification need, missed service or caregiver concern
+
+Create task and review within approved operational SLA
+
+Red
+
+Significant deterioration, fall/injury concern, repeated medication issue, marked functional/mood/nutrition change or multiple amber signals
+
+Professional review within clinically approved urgent SLA
+
+Emergency
+
+Any approved emergency trigger
+
+Start emergency protocol immediately; assessment completion is secondary
+
+
+
+8.4 Weekly trend rule
+
+Two or more consecutive Amber weeks SHOULD create a Red professional-review signal unless an active reviewed care-plan action explains and manages the issue.
+
+A Red week remains open until reviewed and resolved, not merely until the next Green response.
+
+Weekly status does not overwrite CGRA risk classification.
+
+The dashboard should show current status, unresolved actions and four-to-twelve-week trends.
+
+9. During-care Reassessment
+
+9.1 Assessment construction
+
+During-care reassessment uses a fixed core of baseline-comparable items plus dynamic modules selected from the active care plan, prior high-risk domains and new events.
+
+Component
+
+Required content
+
+Scoring effect
+
+Comparable core
+
+Same question identifiers, response scales and units as baseline
+
+Supports valid domain and total change
+
+Priority modules
+
+Domains marked high/critical or targeted by care plan
+
+Updates selected domain status
+
+Goal review
+
+Goal indicator, target, due date, evidence and status
+
+Separate goal attainment result
+
+Incident review
+
+Falls, admission, ER, adverse event and missed care
+
+May create flags and utilization outcomes
+
+Member/family report
+
+Perceived improvement, concerns and preferences
+
+Reported outcome; not a replacement for objective values
+
+Clinical observations
+
+Assessor findings and interpretation
+
+Professional narrative with sign-off
+
+
+
+9.2 Recalculating a current score
+
+A current BEIA/CGRA total may be issued only when the assessment repeats enough required domains and passes completeness rules.
+
+If only selected domains are assessed, label results as Current Domain Scores, not a new full total.
+
+Do not carry forward old answers as if newly observed. Carried context must retain its original observation date.
+
+Any material deterioration triggers care-plan review even if the total score remains in the same classification band.
+
+10. Post-care Outcome Comparison
+
+10.1 Comparison units
+
+Measure
+
+Formula / method
+
+Interpretation
+
+Absolute score change
+
+Current score - baseline score
+
+Negative is improvement because higher scores mean more concern
+
+Relative score change
+
+(Current - baseline) / baseline x 100, only when baseline > 0
+
+Percentage change; always show absolute change as well
+
+Domain change
+
+Current normalized domain % - baseline normalized domain %
+
+Identifies where change occurred
+
+Objective measure change
+
+Current value - baseline value using identical unit and method
+
+Interpret according to measure-specific direction
+
+Goal attainment
+
+Achieved / Partially achieved / Not achieved / Not assessed
+
+Based on predefined target and evidence
+
+Utilization outcome
+
+Counts/rates over equal defined periods
+
+Admissions, ER use, falls and service use
+
+Reported outcome
+
+Improved / same / worse from elder/family
+
+Separate from calculated result
+
+Satisfaction
+
+Survey score and comments
+
+Service quality only
+
+
+
+10.2 Provisional meaningful-change defaults
+
+Implementation default pending validation
+
+Use 10 points as the provisional threshold for overall BEIA/CGRA meaningful change and 5 weighted points for a domain-level change. These are product defaults for pilot analysis, not clinically validated cutoffs, and MUST be configurable by assessment version.
+
+
+
+Outcome
+
+Provisional deterministic rule
+
+Improved
+
+Overall change <= -10; no new urgent/emergency red flag; and no unresolved major deterioration that makes the result clinically misleading.
+
+Stable
+
+Overall change between -4.99 and +4.99; no new urgent/emergency red flag; priority domains remain clinically stable.
+
+Deteriorated
+
+Overall change >= +10 OR a new unresolved urgent/emergency red flag indicates deterioration.
+
+Mixed
+
+Overall change from -9.99 to -5.00 or +5.00 to +9.99; or meaningful improvements and deterioration occur in different priority domains.
+
+Indeterminate
+
+Baseline/current data are not sufficiently complete, comparable or version-compatible.
+
+
+
+10.3 Goal attainment
+
+Status
+
+Definition
+
+Evidence requirement
+
+Achieved
+
+Target reached by due date or approved review date
+
+Objective result, completed service evidence or professional confirmation
+
+Partially achieved
+
+Meaningful progress but target not fully reached
+
+Documented progress and remaining gap
+
+Not achieved
+
+No meaningful progress or target moved in wrong direction
+
+Reason and revised action required
+
+Not assessed
+
+Evidence unavailable or goal no longer applicable
+
+Reason required; cannot be treated as failure
+
+Cancelled/replaced
+
+Goal closed through shared decision or changed clinical need
+
+Approval and replacement link required
+
+
+
+10.4 Baseline selection
+
+Default baseline is the approved assessment linked to the active care plan.
+
+A post-hospitalization plan may establish a new episode baseline while preserving the original enrolment baseline.
+
+Reports should allow comparison with enrolment baseline, episode baseline and previous assessment, clearly labeled.
+
+The system must never silently switch baselines.
+
+
+
+11. Red-flag Classification and Escalation
+
+11.1 Severity model
+
+Severity
+
+Meaning
+
+Maximum response target
+
+System behavior
+
+Emergency
+
+Possible immediate threat requiring emergency pathway
+
+Immediate according to emergency protocol
+
+Prominent alert; initiate emergency workflow; notify authorized roles; do not wait for score
+
+Urgent
+
+Potential serious deterioration requiring rapid professional assessment
+
+Clinically approved same-day window
+
+Create urgent case/task; notify assigned clinician/care manager; track acknowledgement
+
+Priority
+
+Important concern requiring timely review
+
+Approved 24-72 hour window
+
+Create priority task and care-plan review
+
+Monitor
+
+Non-urgent issue requiring observation or planned intervention
+
+By next scheduled review or defined date
+
+Add monitoring task and trend
+
+Information
+
+Context affecting service delivery but not a clinical alert
+
+No urgent SLA
+
+Display and use for planning
+
+
+
+11.2 Minimum red-flag rule fields
+
+Field
+
+Requirement
+
+Rule ID and version
+
+Stable identifier and immutable published version
+
+Assessment/question scope
+
+Where and when the rule executes
+
+Condition
+
+Exact option/value/operator and any persistence requirement
+
+Severity
+
+Emergency, Urgent, Priority, Monitor or Information
+
+Action
+
+Task, emergency workflow, focused reassessment, referral or notification
+
+SLA
+
+Acknowledgement and completion deadlines
+
+Recipients
+
+Role-based and relationship/consent-aware recipients
+
+Message template
+
+Plain-language staff and member/family variants
+
+Override permission
+
+Who may acknowledge, defer, close or mark individualized exception
+
+Evidence requirement
+
+Reason, note, repeat measurement or professional sign-off
+
+Re-trigger logic
+
+Cooldown, recurrence and escalation when unresolved
+
+Audit fields
+
+Triggered, acknowledged, acted, resolved, reopened and overridden timestamps
+
+
+
+11.3 Existing-document triggers requiring governance review
+
+Source concept
+
+Required product treatment
+
+Two or more falls
+
+Create fall-risk review rule with event details, injury status and urgency logic.
+
+Major weight loss
+
+Require time period, verified weight source and approved escalation threshold.
+
+Low oxygen saturation
+
+Keep configurable; capture repeat measurement/device/context and individualized exception where approved.
+
+Uncontrolled diabetes or hypertension
+
+Define objective/clinical criteria and avoid relying only on vague self-report.
+
+Severe depression or cognitive decline
+
+Use approved screening and crisis/referral pathway; never diagnose from one answer.
+
+Recent fracture or hospitalization
+
+Record date, reason, discharge instructions and event-triggered reassessment need.
+
+
+
+11.4 Alert lifecycle
+
+Triggered -> Open -> Acknowledged -> Action in progress -> Resolved, with optional Deferred, Escalated, Reopened and Clinically excepted states. The original trigger and all transitions remain immutable in the audit history.
+
+11.5 Duplicate and conflict handling
+
+Identical active alerts from repeated checks should update the existing case unless the rule defines a new incident.
+
+A lower-severity later response cannot auto-close an unresolved higher-severity alert.
+
+Conflicting measurements should create verification rather than averaging values automatically.
+
+Notification failure must not mark the alert as delivered; retries and escalation are required.
+
+12. Clinical Overrides and Exceptions
+
+12.1 What an override can and cannot do
+
+Permitted
+
+Not permitted
+
+Document an individualized accepted baseline or explain why a generic threshold is not applicable
+
+Delete or alter the original response or trigger
+
+Change monitoring cadence with authorized sign-off
+
+Change the deterministic historical score without a corrected assessment
+
+Mark an alert as clinically reviewed, deferred or excepted with reason and expiry
+
+Silently suppress future alerts forever
+
+Correct a data-entry error through a versioned amendment
+
+Allow AI or unauthorized staff to override clinical rules
+
+
+
+12.2 Required override fields
+
+Override type and scope.
+
+Authorized professional identity and role.
+
+Clinical rationale.
+
+Supporting evidence or note.
+
+Effective date and expiry/review date.
+
+Whether future identical triggers are acknowledged, modified or still alerted.
+
+Second approval when required by policy.
+
+Complete audit record.
+
+12.3 Correction versus override
+
+A correction fixes inaccurate source data and recalculates the assessment through an amendment. An override accepts the source data but records a professional decision about action or interpretation. These must be separate workflows.
+
+13. Recommendations and Care-plan Mapping
+
+13.1 Recommendation hierarchy
+
+Layer
+
+Generated from
+
+Example
+
+Safety action
+
+Emergency/urgent red flag
+
+Emergency workflow or same-day professional review
+
+Clinical review
+
+High domain risk or priority flag
+
+Medication reconciliation or mobility assessment
+
+Care-plan intervention
+
+Domain need and shared goals
+
+Physiotherapy, home-safety change, nutrition support
+
+Monitoring cadence
+
+Overall risk plus domain/flag context
+
+Weekly check-in or monthly professional review
+
+Service eligibility
+
+Care needs, location, availability and consent
+
+Eligible BeFine service combinations
+
+Commercial plan suggestion
+
+Eligible services plus family preference and pricing
+
+One or more plan options; never automatic enrollment
+
+
+
+13.2 Recommendation rule safeguards
+
+Each recommendation must cite the contributing domain, answer or flag.
+
+A user must be able to see why a recommendation appeared.
+
+Recommendations must have owner, urgency, status and review date.
+
+Declined recommendations remain visible with reason and future review date.
+
+AI-generated narrative must be labeled as a draft and reviewed according to role policy.
+
+14. Assessment Versioning and Comparability
+
+14.1 Immutable published definitions
+
+Published question wording, options, points, weights, thresholds and red-flag rules are immutable.
+
+A change creates a new assessment-definition version and scoring-rule version.
+
+Every response stores question version; every result stores formula and rule versions.
+
+Historical assessments must render with the version used at completion.
+
+14.2 Comparison compatibility
+
+Change type
+
+Comparison status
+
+Required treatment
+
+Wording clarification only; same concept/options/points
+
+Compatible
+
+Direct comparison allowed
+
+Option labels changed but mapped one-to-one
+
+Mapped compatible
+
+Use approved equivalence map and disclose mapping
+
+Points/weight changed
+
+Score-incompatible
+
+Compare raw equivalent items or re-score only in a labeled analytical view; never rewrite historical result
+
+Question added/removed or construct changed
+
+Partially comparable
+
+Compare shared domains/items and mark overall outcome limitations
+
+Different assessment family
+
+Not directly comparable
+
+Do not compare BEIA dependency total with CGRA clinical risk total
+
+
+
+14.3 Re-scoring policy
+
+The system MAY calculate an analytical “score under current rules” for research or validation, but it must preserve the original official score, label the analytical score clearly, record the rule version and prohibit replacement of the historical result.
+
+
+
+15. Data Model and Rule Schema
+
+15.1 Core entities
+
+Entity
+
+Purpose
+
+Key fields
+
+AssessmentDefinition
+
+Defines assessment family and purpose
+
+id, code, name, stage, status
+
+AssessmentDefinitionVersion
+
+Immutable published form version
+
+version, effective dates, owner, approvals
+
+AssessmentDomain
+
+Domain structure and weight
+
+domainCode, weight, order, scored flag
+
+AssessmentQuestionVersion
+
+Question, response type and applicability
+
+questionCode, wording, units, required/critical flags
+
+AssessmentOption
+
+Answer values and points
+
+optionCode, label, rawPoints, maxPoints
+
+ScoreRule
+
+Formula, cap, floor and classification
+
+ruleCode, expression, version
+
+RedFlagRule
+
+Trigger and escalation definition
+
+condition, severity, action, SLA, recipients
+
+Assessment
+
+Elder-specific assessment instance
+
+member, type, status, dates, baseline links, respondent
+
+AssessmentResponse
+
+Recorded answer and evidence
+
+value, unit, state, source, observedAt
+
+AssessmentDomainResult
+
+Calculated domain result
+
+raw, normalized, weighted, completeness
+
+AssessmentResult
+
+Total and classification
+
+score, level, confidence, ruleVersion
+
+AssessmentRedFlag
+
+Triggered rule instance
+
+severity, lifecycle, owner, resolution
+
+AssessmentComparison
+
+Baseline/current change
+
+absoluteDelta, relativeDelta, compatibility
+
+ClinicalOverride
+
+Authorized interpretation/action exception
+
+scope, reason, approver, expiry
+
+CareRecommendation
+
+Traceable action recommendation
+
+sourceRefs, owner, priority, status
+
+
+
+15.2 Question definition minimum
+
+Field group
+
+Required content
+
+Identity
+
+Stable question code, version, domain and display order
+
+Presentation
+
+Question text, help text, language and accessibility label
+
+Response
+
+Type, options, unit, range, precision and allowed unknown/N/A states
+
+Scoring
+
+Raw points, maximum points, reverse-score flag and domain mapping
+
+Logic
+
+Required, critical, conditional visibility and dependencies
+
+Safety
+
+Red-flag rule references and validation behavior
+
+Evidence
+
+Source, attachment/measurement requirements and confidence
+
+Audit
+
+Author, approval, effective dates and change reason
+
+
+
+15.3 Example rule representation
+
+Illustrative JSON-like definition
+
+questionCode: MOB_FALLS_12M; options: NONE=0, ONE=1, TWO=2, THREE_PLUS=3; maxPoints=3; domain=MOBILITY; redFlagRule=FALL_REVIEW_V1 when value >= TWO; required=true; allowUnknown=true; definitionVersion=1.0.
+
+
+
+16. API and Processing Sequence
+
+16.1 Submission processing order
+
+Order
+
+Engine action
+
+Failure behavior
+
+1
+
+Validate identity, role, consent, definition version and assessment status
+
+Reject unauthorized or stale invalid submission
+
+2
+
+Validate response types, units, ranges, conditional logic and required fields
+
+Return field-level errors; preserve draft
+
+3
+
+Store immutable response event and evidence references
+
+Do not score if persistence fails
+
+4
+
+Evaluate emergency and red-flag rules
+
+Create alerts independently of total score
+
+5
+
+Calculate completeness and data confidence
+
+Prevent finalization when threshold fails
+
+6
+
+Calculate item, domain and total scores deterministically
+
+Record exact rule version and calculation trace
+
+7
+
+Assign classification and monitoring recommendation
+
+Apply score bands without suppressing flags
+
+8
+
+Compare with baseline/prior assessment when compatible
+
+Mark incompatible or indeterminate explicitly
+
+9
+
+Generate traceable recommendations and tasks
+
+Create only allowed role/workflow actions
+
+10
+
+Publish result, notifications and audit event
+
+Retry failures; never claim notification succeeded when it did not
+
+
+
+16.2 Required endpoints or services
+
+Fetch active assessment definition and version.
+
+Create/save draft assessment.
+
+Validate and submit assessment.
+
+Calculate/recalculate through authorized amendment.
+
+Fetch calculation explanation.
+
+Acknowledge and manage alerts.
+
+Create clinical override.
+
+Compare assessments.
+
+Generate outcome report.
+
+List rule versions and approval status.
+
+16.3 Calculation trace
+
+The result API must expose an authorized explanation containing each included question, response state, raw points, maximum points, normalized contribution, domain weight, weighted score, excluded items and classification rule. Sensitive details remain permission-controlled.
+
+17. Worked Examples
+
+17.1 BEIA example
+
+Domain
+
+Weight
+
+Normalized concern
+
+Weighted result
+
+Medical complexity
+
+15
+
+0.40
+
+6.00
+
+Functional independence
+
+20
+
+0.55
+
+11.00
+
+Mobility/falls
+
+15
+
+0.67
+
+10.05
+
+Cognition
+
+10
+
+0.30
+
+3.00
+
+Emotional wellbeing
+
+8
+
+0.50
+
+4.00
+
+Nutrition
+
+5
+
+0.20
+
+1.00
+
+Medication
+
+5
+
+0.60
+
+3.00
+
+Social support
+
+7
+
+0.57
+
+3.99
+
+Home safety
+
+5
+
+0.40
+
+2.00
+
+Caregiver burden
+
+5
+
+0.60
+
+3.00
+
+Continence
+
+5
+
+0.20
+
+1.00
+
+Total
+
+100
+
+
+
+48.04
+
+
+
+Displayed result: Dependency Score 48/100 - Moderate Dependency. If two falls also trigger a priority rule, the result remains 48 but the fall-review alert is shown separately and CGRA is required.
+
+17.2 CGRA example
+
+Domain
+
+Weight
+
+Normalized risk
+
+Weighted result
+
+Medical
+
+20
+
+0.65
+
+13.00
+
+Medication
+
+8
+
+0.50
+
+4.00
+
+Function
+
+12
+
+0.58
+
+6.96
+
+Mobility/falls
+
+15
+
+0.80
+
+12.00
+
+Cognition/mental
+
+10
+
+0.40
+
+4.00
+
+Nutrition
+
+8
+
+0.50
+
+4.00
+
+Sensory
+
+5
+
+0.40
+
+2.00
+
+Bone
+
+5
+
+0.60
+
+3.00
+
+Home safety
+
+6
+
+0.50
+
+3.00
+
+Emergency readiness
+
+3
+
+0.33
+
+0.99
+
+Utilization
+
+5
+
+0.60
+
+3.00
+
+Care complexity
+
+3
+
+0.67
+
+2.01
+
+Total
+
+100
+
+
+
+57.96
+
+
+
+Displayed result: Clinical Risk 58/100 - High. The care plan prioritizes mobility/falls and medical complexity. A separate urgent trigger, if present, controls response time.
+
+17.3 Outcome example
+
+Measure
+
+Baseline
+
+Current
+
+Change
+
+Interpretation
+
+Clinical Risk Score
+
+58
+
+45
+
+-13
+
+Meaningful improvement
+
+Mobility weighted score
+
+12.0
+
+8.0
+
+-4.0
+
+Improved but below provisional 5-point domain threshold
+
+Nutrition weighted score
+
+4.0
+
+5.5
+
++1.5
+
+Mild worsening
+
+Falls in equal period
+
+2
+
+0
+
+-2
+
+Improved event outcome
+
+Loneliness
+
+Moderate
+
+Severe
+
+Worsened
+
+New priority action required
+
+Satisfaction
+
+-
+
+8/10
+
+-
+
+Service experience; not included in outcome score
+
+
+
+Overall deterministic outcome: Mixed, not simply Improved, because the total score improved by 13 points but a priority mental-wellness concern worsened and requires action. The report should state both findings.
+
+17.4 Missing-data example
+
+An assessment is 84% complete with all critical items answered. The engine may issue a provisional result with Medium/Low confidence, but it cannot be used as the final baseline until reviewed. If a critical item is missing, no authoritative score is generated regardless of overall percentage.
+
+18. Dashboards and Reports
+
+18.1 Member/family view
+
+Plain-language level and direction, not raw clinical jargon.
+
+Top strengths, top concerns and agreed next actions.
+
+Open alerts only when consent and role allow.
+
+Trend explanation using exact dates and assessment names.
+
+No unsupported diagnosis or frightening automated language.
+
+18.2 Professional view
+
+Total and domain scores with calculation trace.
+
+Red flags by severity, age, owner and status.
+
+Objective values, source, units and historical trend.
+
+Completeness, confidence, respondent and version.
+
+Care-plan goals, actions and unresolved changes.
+
+Clinical override and amendment history.
+
+18.3 Operations view
+
+Assessments due/overdue.
+
+Alerts breaching acknowledgement or completion SLA.
+
+Provisional/incomplete assessments awaiting verification.
+
+Service tasks generated from recommendations.
+
+No unnecessary sensitive clinical details beyond operational need.
+
+18.4 Report wording rules
+
+Avoid
+
+Use instead
+
+AI says the elder is critical
+
+The CGRA Clinical Risk Score is in the Critical band under rule version X; professional review is required.
+
+The elder has dementia
+
+The assessment identified cognitive concerns that require professional evaluation.
+
+Risk improved by 22%
+
+Clinical Risk decreased by 13 points from 58 to 45; relative change was 22.4%. Include both.
+
+No risk
+
+No elevated risk was identified in the completed assessed items; data confidence and red flags must still be shown.
+
+Failed care plan
+
+Goal not achieved by the review date; document contributing reasons and next decision.
+
+
+
+
+
+19. Testing and Validation
+
+19.1 Engineering test categories
+
+Test type
+
+Minimum coverage
+
+Unit tests
+
+Every option point, normalization, cap, band boundary, rounding and missing-state rule
+
+Rule tests
+
+Every red-flag condition, severity, recipient, SLA, recurrence and override behavior
+
+Property tests
+
+Scores never below 0/above 100; domain never exceeds weight; added concern cannot lower score unless explicitly reverse-mapped
+
+Integration tests
+
+Submission, persistence, scoring, alert creation, comparison, notifications and audit
+
+Regression tests
+
+Golden assessment cases retained for every published rule version
+
+Permission tests
+
+Only authorized roles can view, submit, amend, override or close
+
+Failure tests
+
+Notification failure, duplicate submission, stale version, partial save and service outage
+
+Accessibility tests
+
+Keyboard, labels, contrast, errors, screen reader and elder-friendly presentation
+
+
+
+19.2 Boundary test cases
+
+Exact classification boundaries: 0, 20, 20.01, 25, 25.01, 40, 40.01, 50, 50.01, 60, 60.01, 75, 75.01, 80, 80.01 and 100.
+
+All questions zero.
+
+All questions maximum.
+
+All noncritical questions unknown.
+
+One critical item missing.
+
+Not-applicable items changing denominator.
+
+Red flag with low total score.
+
+High score without urgent flag.
+
+Version-incompatible comparison.
+
+Corrected response after finalization through amendment.
+
+19.3 Clinical validation phases
+
+Phase
+
+Purpose
+
+Output
+
+Content review
+
+Confirm domains, questions, wording, thresholds and actions
+
+Approved content and governance sign-off
+
+Tabletop simulation
+
+Run realistic elder cases through rules
+
+Defects, unsafe behavior and workflow corrections
+
+Silent pilot
+
+Calculate scores without using them for autonomous decisions
+
+Distribution, missing data, disagreement and alert burden
+
+Inter-rater study
+
+Compare trained assessors on same/standardized cases
+
+Reliability and training improvements
+
+Outcome analysis
+
+Test whether risk/dependency bands relate to meaningful care needs/outcomes
+
+Threshold and weight refinement
+
+Controlled operational pilot
+
+Use with professional oversight and incident monitoring
+
+Readiness decision
+
+Ongoing surveillance
+
+Monitor drift, false alerts, missed issues and subgroup effects
+
+Version updates and safety reports
+
+
+
+19.4 Fairness and subgroup checks
+
+Age bands, gender and language.
+
+Urban/rural location and service access.
+
+Self versus proxy respondent.
+
+Living alone versus family/assisted living.
+
+Disability and sensory impairment.
+
+Technology access must not inflate clinical/dependency scores.
+
+Cultural differences in family contact, independence and caregiving.
+
+20. Implementation Roadmap
+
+Phase
+
+Deliverable
+
+Exit condition
+
+1. Governance freeze
+
+Approve score families, direction, domains, weight ownership and red-flag severity model
+
+Clinical/product approval
+
+2. Question dictionary
+
+Assign stable codes, answer states, points, maximums, units and critical flags
+
+100% question definitions complete
+
+3. Rules engine
+
+Build versioned deterministic scoring and explanation trace
+
+Golden tests pass
+
+4. Alert engine
+
+Build red-flag lifecycle, notifications, SLAs and overrides
+
+Safety simulations pass
+
+5. BEIA pilot
+
+Implement revised pre-care form and dependency result
+
+Silent pilot reviewed
+
+6. CGRA pilot
+
+Implement professional baseline and care-plan mapping
+
+Clinical pilot reviewed
+
+7. Weekly/during tools
+
+Implement stability signals and focused reassessment
+
+Escalation workload acceptable
+
+8. Outcome reports
+
+Implement baseline/current comparison and goal attainment
+
+Comparability tests pass
+
+9. Production readiness
+
+Training, monitoring, privacy, incident response and support
+
+Governance go-live approval
+
+
+
+20.1 Recommended next document sequence
+
+Order
+
+Document
+
+1
+
+Revised BEIA Pre-care Assessment Form and Question Dictionary
+
+2
+
+Revised CGRA Professional Baseline Assessment Form and Question Dictionary
+
+3
+
+Weekly Wellbeing and Stability Check-in Specification
+
+4
+
+During-care Progress and Care-plan Review Assessment Specification
+
+5
+
+Event-triggered Reassessment and Incident Review Specification
+
+6
+
+Post-care Outcome and Transition Assessment Specification
+
+7
+
+Assessment API, Database and Rules Engine Technical Specification
+
+
+
+21. Acceptance Criteria
+
+BEIA and CGRA have separate names, domains, formulas and classifications.
+
+Every scored question has stable code, option points, maximum points and direction.
+
+Domain weights total exactly 100 for each score family.
+
+Unknown, N/A, declined and unable-to-assess states are distinct.
+
+Critical items and completeness rules prevent unsafe finalization.
+
+Every red flag has severity, action, SLA, recipients, lifecycle and override permissions.
+
+A low score cannot hide an urgent or emergency trigger.
+
+Weekly assessment generates status/signals rather than a fake comprehensive score.
+
+Outcome comparison uses explicit baseline, equal time windows and compatibility checks.
+
+Satisfaction is separate from clinical outcomes.
+
+All scores are reproducible with calculation trace and immutable rule version.
+
+Historical official scores are never overwritten by re-scoring.
+
+Clinical overrides retain original data and complete audit history.
+
+AI is limited to approved summaries/recommendation drafts and cannot alter authoritative results.
+
+Engineering golden tests and clinical pilot validation are completed before production.
+
+
+
+Appendix A - Formula Reference
+
+Name
+
+Formula
+
+Item normalized concern
+
+obtained item points / maximum item points
+
+Domain normalized concern
+
+sum obtained applicable points / sum maximum applicable points
+
+Weighted domain score
+
+domain normalized concern x domain weight
+
+Total score
+
+sum of finalized weighted domain scores
+
+Completeness %
+
+answered required applicable items / required applicable items x 100
+
+Absolute change
+
+current score - baseline score
+
+Relative change
+
+(current - baseline) / baseline x 100, baseline > 0
+
+Domain change
+
+current weighted domain score - baseline weighted domain score
+
+
+
+Appendix B - Decision Matrix
+
+Numeric result
+
+Red flag
+
+Data quality
+
+Result status
+
+Action principle
+
+Low
+
+None
+
+Complete
+
+Final
+
+Normal care planning
+
+Low
+
+Urgent
+
+Complete
+
+Final + urgent alert
+
+Urgent action overrides low total
+
+High
+
+None
+
+Complete
+
+Final
+
+High-risk care plan; not necessarily emergency
+
+Any
+
+Emergency
+
+Any
+
+Emergency alert
+
+Emergency protocol first
+
+Any
+
+None
+
+Provisional
+
+Provisional
+
+Verify missing data before final baseline
+
+Any
+
+Any
+
+Incomplete critical data
+
+Incomplete
+
+Address emergency/flag if present; no authoritative total
+
+Improved delta
+
+New priority deterioration
+
+Complete
+
+Mixed outcome
+
+Report improvement and unresolved deterioration
+
+Any delta
+
+Incompatible version
+
+Any
+
+Indeterminate comparison
+
+Show comparable items only
+
+
+
+Appendix C - Governance Questions Still Requiring Clinical Decision
+
+Final question-level points for all BEIA and CGRA items.
+
+Final domain weights after pilot data review.
+
+Approved emergency and urgent thresholds for vitals and symptoms.
+
+Validated meaningful-change thresholds.
+
+Assessor qualifications by assessment type.
+
+Review cadence by risk class and care programme.
+
+Which external standardized instruments BeFine may lawfully and clinically use.
+
+When second professional approval is required.
+
+Retention period and access limits for sensitive mental health, continence and caregiver data.
+
+Pilot sample size and production go-live safety criteria.
+
