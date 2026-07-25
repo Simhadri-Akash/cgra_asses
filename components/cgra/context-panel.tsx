@@ -6,6 +6,7 @@ import { cn } from '@/lib/utils'
 import { CLINICAL_CONTEXT, ELDER, PROTOTYPE_NOTICE, REVIEWER } from '@/lib/cgra/context-data'
 import { REVIEW_STATUS_OPTIONS } from '@/lib/cgra/context-data'
 import { useCgra } from '@/lib/cgra/store'
+import { SECTIONS } from '@/lib/cgra/sections'
 import { Panel, ProgressBar, SectionLabel, SeverityBadge, riskTone } from './primitives'
 
 function Block({ title, children }: { title: string; children: React.ReactNode }) {
@@ -30,26 +31,12 @@ export function ContextPanel() {
   const { scores, completion, redFlags, reviewStatus, progressFor } = useCgra()
   const reviewLabel = REVIEW_STATUS_OPTIONS.find((o) => o.value === reviewStatus)?.label
 
-  const requiredRemaining = [
-    'member',
-    'medical-history',
-    'current-conditions',
-    'medication',
-    'vitals',
-    'adl',
-    'iadl',
-    'mobility',
-    'cognition',
-    'mental',
-    'nutrition',
-    'sensory',
-    'bone',
-    'home-safety',
-    'emergency-utilization',
-    'care-needs',
-  ].reduce((acc, id) => acc + progressFor(id).requiredMissing, 0)
+  const requiredRemaining = SECTIONS.reduce(
+    (acc, section) => acc + progressFor(section.id).requiredMissing,
+    0,
+  )
 
-  const scoredDomains = scores.domains.filter((d) => d.max > 1)
+  const scoredDomains = scores.domains
 
   return (
     <div className="flex flex-col gap-4">
@@ -94,7 +81,7 @@ export function ContextPanel() {
         <Block title="Clinical risk preview">
           <div className="mb-3 flex items-end justify-between">
             <div>
-              <p className="text-3xl font-bold tabular-nums text-navy">{scores.total}</p>
+              <p className="text-3xl font-bold tabular-nums text-navy">{scores.total ?? '—'}</p>
               <p className="text-xs text-muted-foreground">of 100 · prototype</p>
             </div>
             <span
@@ -111,13 +98,14 @@ export function ContextPanel() {
           </div>
           <ul className="space-y-2">
             {scoredDomains.map((d, i) => {
-              const rt = riskTone(d.percent)
+              const percent = (d.normalized ?? 0) * 100
+              const rt = riskTone(percent)
               return (
                 <li key={d.id}>
                   <div className="mb-1 flex items-center justify-between text-xs">
                     <span className="text-muted-foreground">{d.label}</span>
                     <span className={cn('font-semibold tabular-nums', rt.tone === 'success' ? 'text-success' : rt.tone === 'warning' ? 'text-warning' : 'text-high-risk')}>
-                      {d.percent}
+                      {Math.round(percent)}
                     </span>
                   </div>
                   <motion.div
@@ -125,7 +113,7 @@ export function ContextPanel() {
                     animate={{ opacity: 1 }}
                     transition={{ delay: i * 0.02 }}
                   >
-                    <ProgressBar value={d.percent} tone={rt.tone} className="h-1.5" />
+                    <ProgressBar value={percent} tone={rt.tone} className="h-1.5" />
                   </motion.div>
                 </li>
               )
@@ -151,7 +139,7 @@ export function ContextPanel() {
                       <SeverityBadge severity={f.severity} className="px-1.5 py-0" />
                     </div>
                     <p className="mt-1 text-xs font-medium leading-snug text-navy">{f.trigger}</p>
-                    <p className="text-[0.68rem] text-muted-foreground">Owner: {f.owner}</p>
+                    <p className="text-[0.68rem] text-muted-foreground">Owner: {f.escalationOwner}</p>
                   </div>
                 </li>
               ))}

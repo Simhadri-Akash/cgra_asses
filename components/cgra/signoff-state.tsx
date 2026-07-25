@@ -16,7 +16,6 @@ import { cn } from '@/lib/utils'
 import { useCgra } from '@/lib/cgra/store'
 import { CONDUCTED_BY, REVIEWER } from '@/lib/cgra/context-data'
 import { Panel } from './primitives'
-import type { ReviewStatus } from '@/lib/cgra/types'
 
 type Decision = 'approved' | 'clarification-requested' | 'rejected'
 
@@ -55,7 +54,7 @@ const decisions: {
 ]
 
 export function SignoffState() {
-  const { setView, reviewStatus, setReviewStatus, scores, redFlags } = useCgra()
+  const { setView, reviewStatus, transitionReview, scores, redFlags, submissionGate } = useCgra()
   const [decision, setDecision] = useState<Decision | null>(
     reviewStatus === 'approved' || reviewStatus === 'rejected' || reviewStatus === 'clarification-requested'
       ? (reviewStatus as Decision)
@@ -63,11 +62,12 @@ export function SignoffState() {
   )
   const [note, setNote] = useState('')
   const needsNote = decision === 'clarification-requested' || decision === 'rejected'
-  const finalized = reviewStatus === 'approved' || reviewStatus === 'rejected'
+  const decisionRecorded = reviewStatus === 'approved' || reviewStatus === 'rejected' || reviewStatus === 'finalized'
+  const accepted = reviewStatus === 'approved' || reviewStatus === 'finalized'
 
   const confirm = () => {
     if (!decision) return
-    setReviewStatus(decision as ReviewStatus)
+    transitionReview(decision, note)
   }
 
   return (
@@ -108,24 +108,24 @@ export function SignoffState() {
         </div>
       </Panel>
 
-      {finalized ? (
+      {decisionRecorded ? (
         <Panel
           className={cn(
             'flex items-start gap-3 p-5',
-            reviewStatus === 'approved' ? 'border-success/30 bg-success/5' : 'border-high-risk/30 bg-high-risk/5',
+            accepted ? 'border-success/30 bg-success/5' : 'border-high-risk/30 bg-high-risk/5',
           )}
         >
           <span
             className={cn(
               'grid size-10 shrink-0 place-items-center rounded-xl',
-              reviewStatus === 'approved' ? 'bg-success/15 text-success' : 'bg-high-risk/15 text-high-risk',
+              accepted ? 'bg-success/15 text-success' : 'bg-high-risk/15 text-high-risk',
             )}
           >
-            {reviewStatus === 'approved' ? <ShieldCheck className="size-5" /> : <X className="size-5" />}
+            {accepted ? <ShieldCheck className="size-5" /> : <X className="size-5" />}
           </span>
           <div>
             <p className="font-semibold text-navy">
-              {reviewStatus === 'approved' ? 'Assessment approved' : 'Assessment rejected'}
+              {reviewStatus === 'approved' || reviewStatus === 'finalized' ? 'Assessment approved' : 'Assessment rejected'}
             </p>
             <p className="mt-0.5 text-sm text-muted-foreground">
               Signed off by {REVIEWER.name} · {new Date().toLocaleDateString('en-GB', { day: '2-digit', month: 'short', year: 'numeric' })}
@@ -198,8 +198,18 @@ export function SignoffState() {
         </>
       )}
 
-      {finalized ? (
+      {decisionRecorded ? (
         <div className="flex flex-wrap justify-end gap-2">
+          {reviewStatus === 'approved' ? (
+            <Button
+              size="lg"
+              disabled={!submissionGate.allowed}
+              onClick={() => transitionReview('finalized')}
+              className="bg-brand hover:bg-brand-hover"
+            >
+              Finalize assessment
+            </Button>
+          ) : null}
           <Button variant="ghost" size="lg" onClick={() => setView('dashboard')}>
             Return to dashboard
           </Button>

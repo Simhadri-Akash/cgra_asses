@@ -35,15 +35,15 @@ export function RedFlagCard({ flag }: { flag: ActiveRedFlag }) {
             ) : null}
           </div>
           <h4 className="mt-1.5 text-sm font-semibold text-navy">{flag.trigger}</h4>
-          <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{flag.context}</p>
+          <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{flag.confirmationRequirement}</p>
         </div>
       </div>
 
       <dl className="grid gap-x-4 gap-y-2 p-3.5 text-xs sm:grid-cols-2">
-        <Row label="Required immediate action" value={flag.action} full />
-        <Row label="Escalation owner" value={flag.owner} />
+        <Row label="Required immediate action" value={flag.immediateInstruction} full />
+        <Row label="Escalation owner" value={flag.escalationOwner} />
         <Row label="Response target" value={flag.responseTarget} />
-        <Row label="Notification recipients" value={flag.recipients} full />
+        <Row label="Notification recipients" value={flag.notificationRecipients.join(', ')} full />
       </dl>
 
       <div className={cn('flex flex-wrap gap-2 border-t p-3', c.border)}>

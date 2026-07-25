@@ -17,7 +17,7 @@ import { useCgra } from '@/lib/cgra/store'
 import { ProgressBar, timeAgo } from './primitives'
 
 export function PageHeader({ onOpenNav }: { onOpenNav?: () => void }) {
-  const { completion, lastSaved, saving, resetDraft } = useCgra()
+  const { completion, lastSaved, saving, resetDraft, reviewStatus } = useCgra()
   const [, force] = useState(0)
   const [moreOpen, setMoreOpen] = useState(false)
 
@@ -54,7 +54,7 @@ export function PageHeader({ onOpenNav }: { onOpenNav?: () => void }) {
                   {ASSESSMENT_META.version}
                 </span>
                 <span className="inline-flex items-center gap-1.5 rounded-md bg-white/12 px-2 py-0.5 text-[0.7rem] font-medium text-white/90">
-                  Draft · {completion.percent}% complete
+                  {reviewStatus.replaceAll('-', ' ')} · {completion.percent}% complete
                 </span>
               </div>
               <h1 className="mt-2 text-balance text-xl font-bold leading-tight sm:text-2xl">

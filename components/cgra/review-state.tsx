@@ -25,16 +25,18 @@ export function ReviewState() {
     completion,
     scores,
     redFlags,
-    setReviewStatus,
+    transitionReview,
+    submissionGate,
   } = useCgra()
 
   const sectionStates = SECTIONS.map((s) => ({ section: s, p: progressFor(s.id) }))
   const totalRequiredMissing = sectionStates.reduce((a, s) => a + s.p.requiredMissing, 0)
   const unacknowledgedFlags = redFlags.filter((f) => !f.acknowledged)
-  const canSubmit = totalRequiredMissing === 0
+  const canSubmit = submissionGate.allowed
 
   const submit = () => {
-    setReviewStatus('awaiting-review')
+    const submitted = transitionReview('submitted')
+    if (!submitted.ok) return
     setView('result')
   }
 
@@ -176,7 +178,7 @@ export function ReviewState() {
               scores.classification.tone === 'emergency' && 'border-emergency/25 bg-emergency/10 text-emergency',
             )}
           >
-            {scores.classification.label} · {scores.total}/100
+            {scores.classification.label} · {scores.total ?? '—'}/100
           </span>
         </div>
         <p className="mt-2 flex items-start gap-1.5 text-xs leading-relaxed text-muted-foreground">
@@ -215,7 +217,7 @@ export function ReviewState() {
       </div>
       {!canSubmit ? (
         <p className="-mt-2 text-right text-xs font-medium text-warning">
-          Complete {totalRequiredMissing} required field{totalRequiredMissing > 1 ? 's' : ''} to enable submission.
+          {submissionGate.reasons.join(' ')}
         </p>
       ) : null}
     </motion.div>

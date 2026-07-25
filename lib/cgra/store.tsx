@@ -1,197 +1,306 @@
 'use client'
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from 'react'
+import { createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react'
 import { SECTIONS } from './sections'
 import { SEED_ANSWERS } from './seed'
-import { computeRedFlags, computeScores, overallCompletion, sectionProgress } from './scoring'
-import type { ActiveRedFlag, Answers, AppView, ReviewStatus } from './types'
+import { computeScores, overallCompletion, sectionProgress } from './scoring'
+import { evaluateRedFlags } from './red-flags'
+import { LEGACY_STORAGE_KEYS, parseStoredDraft, STORAGE_KEY } from './migrations'
+import { canDismissEmergency, submissionGates, transitionWorkflow } from './workflow'
+import type {
+  ActiveRedFlag,
+  Answers,
+  AppView,
+  EmergencyCancellationRecord,
+  EmergencyResponseRecord,
+  RedFlagResolutionStatus,
+  ReviewStatus,
+  WorkflowEvent,
+} from './types'
 
-const STORAGE_KEY = 'befine-cgra-draft-v2'
-
-interface StoredState {
-  answers: Answers
-  lastSaved: number
-  reviewStatus: ReviewStatus
-  acknowledgedFlags: string[]
+interface FlagAuditState {
+  acknowledgedBy?: string
+  acknowledgedAt?: string
+  resolutionStatus?: RedFlagResolutionStatus
 }
 
 interface CgraContextValue {
   answers: Answers
   setAnswer: (id: string, value: Answers[string]) => void
   view: AppView
-  setView: (v: AppView) => void
+  setView: (view: AppView) => void
   activeSectionId: string
   setActiveSectionId: (id: string) => void
   lastSaved: number | null
   saving: boolean
   reviewStatus: ReviewStatus
-  setReviewStatus: (s: ReviewStatus) => void
+  transitionReview: (status: ReviewStatus, reason?: string) => { ok: boolean; error?: string }
   redFlags: ActiveRedFlag[]
   acknowledgeFlag: (id: string) => void
   acknowledgedFlags: string[]
   scores: ReturnType<typeof computeScores>
   completion: ReturnType<typeof overallCompletion>
   progressFor: (sectionId: string) => ReturnType<typeof sectionProgress>
+  submissionGate: ReturnType<typeof submissionGates>
   emergencyFlag: ActiveRedFlag | null
   emergencyOpen: boolean
   openEmergency: (flag?: ActiveRedFlag) => void
-  closeEmergency: () => void
+  closeEmergency: () => boolean
+  recordEmergencyResponse: (record: EmergencyResponseRecord) => void
+  cancelEmergency: (record: EmergencyCancellationRecord) => void
+  emergencyResponses: EmergencyResponseRecord[]
+  emergencyCancellations: EmergencyCancellationRecord[]
+  workflowEvents: WorkflowEvent[]
   resetDraft: () => void
 }
 
 const CgraContext = createContext<CgraContextValue | null>(null)
+const ASSESSOR_ID = 'BF-NUR-018'
+const REVIEWER_ID = 'BF-REV-001'
 
 export function CgraProvider({ children }: { children: React.ReactNode }) {
   const [answers, setAnswers] = useState<Answers>(SEED_ANSWERS)
   const [view, setView] = useState<AppView>('dashboard')
-  const [activeSectionId, setActiveSectionId] = useState<string>(SECTIONS[0].id)
-  const [lastSaved, setLastSaved] = useState<number | null>(Date.now() - 18000)
+  const [activeSectionId, setActiveSectionId] = useState(SECTIONS[0].id)
+  const [lastSaved, setLastSaved] = useState<number | null>(null)
   const [saving, setSaving] = useState(false)
-  const [reviewStatus, setReviewStatus] = useState<ReviewStatus>('not-submitted')
-  const [acknowledgedFlags, setAcknowledgedFlags] = useState<string[]>([])
+  const [reviewStatus, setReviewStatus] = useState<ReviewStatus>('draft')
+  const [flagState, setFlagState] = useState<Record<string, FlagAuditState>>({})
   const [emergencyOpen, setEmergencyOpen] = useState(false)
   const [emergencyFlag, setEmergencyFlag] = useState<ActiveRedFlag | null>(null)
+  const [emergencyResponses, setEmergencyResponses] = useState<EmergencyResponseRecord[]>([])
+  const [emergencyCancellations, setEmergencyCancellations] = useState<EmergencyCancellationRecord[]>([])
+  const [workflowEvents, setWorkflowEvents] = useState<WorkflowEvent[]>([])
   const [hydrated, setHydrated] = useState(false)
-  const saveTimer = useRef<ReturnType<typeof setTimeout> | null>(null)
 
-  // Hydrate from localStorage
   useEffect(() => {
-    try {
-      const raw = localStorage.getItem(STORAGE_KEY)
-      if (raw) {
-        const parsed: StoredState = JSON.parse(raw)
-        if (parsed.answers) setAnswers(parsed.answers)
-        if (parsed.lastSaved) setLastSaved(parsed.lastSaved)
-        if (parsed.reviewStatus) setReviewStatus(parsed.reviewStatus)
-        if (parsed.acknowledgedFlags) setAcknowledgedFlags(parsed.acknowledgedFlags)
+    const timer = window.setTimeout(() => {
+      let restored = false
+      for (const key of [STORAGE_KEY, ...LEGACY_STORAGE_KEYS]) {
+        const raw = localStorage.getItem(key)
+        if (!raw) continue
+        const draft = parseStoredDraft(raw)
+        if (!draft) continue
+        setAnswers(draft.answers)
+        setReviewStatus(draft.reviewStatus)
+        setLastSaved(Date.parse(draft.lastSavedAt))
+        setFlagState(Object.fromEntries(draft.acknowledgedFlags.map((id) => [id, {
+          acknowledgedBy: ASSESSOR_ID,
+          acknowledgedAt: draft.lastSavedAt,
+          resolutionStatus: 'acknowledged' as const,
+        }])))
+        setEmergencyResponses(draft.emergencyResponses)
+        setEmergencyCancellations(draft.emergencyCancellations)
+        setWorkflowEvents(draft.workflowEvents)
+        restored = true
+        break
       }
-    } catch {
-      /* ignore corrupt draft */
-    }
-    setHydrated(true)
+      if (!restored) setLastSaved(Date.now())
+      setHydrated(true)
+    }, 0)
+    return () => window.clearTimeout(timer)
   }, [])
 
-  const persist = useCallback(
-    (next: Partial<StoredState>) => {
-      setSaving(true)
-      if (saveTimer.current) clearTimeout(saveTimer.current)
-      saveTimer.current = setTimeout(() => {
-        try {
-          const payload: StoredState = {
-            answers,
-            lastSaved: Date.now(),
-            reviewStatus,
-            acknowledgedFlags,
-            ...next,
-          }
-          localStorage.setItem(STORAGE_KEY, JSON.stringify(payload))
-          setLastSaved(payload.lastSaved)
-        } catch {
-          /* storage may be unavailable */
-        }
-        setSaving(false)
-      }, 600)
-    },
-    [answers, reviewStatus, acknowledgedFlags],
+  const acknowledgedFlags = useMemo(
+    () => Object.entries(flagState).filter(([, state]) => state.acknowledgedAt).map(([id]) => id),
+    [flagState],
   )
 
-  const redFlags = useMemo(() => {
-    const flags = computeRedFlags(answers)
-    return flags.map((f) => ({ ...f, acknowledged: acknowledgedFlags.includes(f.id) }))
-  }, [answers, acknowledgedFlags])
+  useEffect(() => {
+    if (!hydrated) return
+    const timer = window.setTimeout(() => {
+      const now = new Date().toISOString()
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({
+        schemaVersion: 3,
+        answers,
+        lastSavedAt: now,
+        reviewStatus,
+        acknowledgedFlags,
+        locked: reviewStatus !== 'draft' && reviewStatus !== 'clarification-requested',
+        emergencyResponses,
+        emergencyCancellations,
+        workflowEvents,
+      }))
+      setLastSaved(Date.parse(now))
+      setSaving(false)
+    }, 600)
+    return () => window.clearTimeout(timer)
+  }, [
+    acknowledgedFlags,
+    answers,
+    emergencyCancellations,
+    emergencyResponses,
+    hydrated,
+    reviewStatus,
+    workflowEvents,
+  ])
 
+  const redFlags = useMemo(() => evaluateRedFlags(answers, flagState), [answers, flagState])
   const scores = useMemo(() => computeScores(answers), [answers])
   const completion = useMemo(() => overallCompletion(answers), [answers])
-  const progressFor = useCallback(
-    (sectionId: string) => sectionProgress(sectionId, answers, redFlags),
-    [answers, redFlags],
-  )
+  const submissionGate = useMemo(() => submissionGates(answers, false, redFlags), [answers, redFlags])
+  const automaticEmergencyFlag = redFlags.find(
+    (flag) => flag.severity === 'emergency' && flag.resolutionStatus === 'active',
+  ) ?? null
+  const shownEmergencyFlag = emergencyFlag ?? automaticEmergencyFlag
+  const shownEmergencyOpen = emergencyOpen || automaticEmergencyFlag !== null
 
-  const setAnswer = useCallback(
-    (id: string, value: Answers[string]) => {
-      setAnswers((prev) => {
-        const next = { ...prev, [id]: value }
-        // check for emergency flag freshly triggered
-        const before = computeRedFlags(prev).find((f) => f.questionId === id && f.severity === 'emergency')
-        const after = computeRedFlags(next).find((f) => f.questionId === id && f.severity === 'emergency')
-        if (after && !before) {
-          setEmergencyFlag(after)
-          setEmergencyOpen(true)
-        }
-        if (hydrated) persist({ answers: next })
+  const setAnswer = useCallback((id: string, value: Answers[string]) => {
+    if (reviewStatus !== 'draft' && reviewStatus !== 'clarification-requested') return
+    setSaving(true)
+    setAnswers((previous) => {
+      if (!value) {
+        const next = { ...previous }
+        delete next[id]
         return next
-      })
-    },
-    [hydrated, persist],
-  )
+      }
+      return { ...previous, [id]: { ...value, questionId: id, recordedAt: value.recordedAt || new Date().toISOString() } }
+    })
+  }, [reviewStatus])
 
-  const acknowledgeFlag = useCallback(
-    (id: string) => {
-      setAcknowledgedFlags((prev) => {
-        if (prev.includes(id)) return prev
-        const next = [...prev, id]
-        persist({ acknowledgedFlags: next })
-        return next
-      })
-    },
-    [persist],
-  )
+  const acknowledgeFlag = useCallback((id: string) => {
+    setSaving(true)
+    setFlagState((previous) => ({
+      ...previous,
+      [id]: {
+        ...previous[id],
+        acknowledgedBy: ASSESSOR_ID,
+        acknowledgedAt: new Date().toISOString(),
+        resolutionStatus: 'acknowledged',
+      },
+    }))
+  }, [])
 
-  const handleSetReviewStatus = useCallback(
-    (s: ReviewStatus) => {
-      setReviewStatus(s)
-      persist({ reviewStatus: s })
-    },
-    [persist],
-  )
+  const transitionReview = useCallback((newStatus: ReviewStatus, reason?: string) => {
+    try {
+      setSaving(true)
+      const reviewerTransition = ['under-review', 'clarification-requested', 'approved', 'rejected', 'finalized'].includes(newStatus)
+      const event = transitionWorkflow({
+        currentStatus: reviewStatus,
+        newStatus,
+        actorId: reviewerTransition ? REVIEWER_ID : ASSESSOR_ID,
+        actorRole: reviewerTransition ? 'reviewer' : 'assessor',
+        assessorId: ASSESSOR_ID,
+        reason,
+        gates: submissionGate,
+      })
+      if (newStatus === 'submitted') {
+        const queued = transitionWorkflow({
+          currentStatus: 'submitted',
+          newStatus: 'awaiting-review',
+          actorId: ASSESSOR_ID,
+          actorRole: 'assessor',
+          assessorId: ASSESSOR_ID,
+        })
+        setWorkflowEvents((events) => [...events, event, queued])
+        setReviewStatus('awaiting-review')
+      } else {
+        setWorkflowEvents((events) => [...events, event])
+        setReviewStatus(newStatus)
+      }
+      return { ok: true }
+    } catch (error) {
+      return { ok: false, error: error instanceof Error ? error.message : 'Workflow transition failed.' }
+    }
+  }, [reviewStatus, submissionGate])
 
   const openEmergency = useCallback((flag?: ActiveRedFlag) => {
     if (flag) setEmergencyFlag(flag)
     setEmergencyOpen(true)
   }, [])
-  const closeEmergency = useCallback(() => setEmergencyOpen(false), [])
+
+  const closeEmergency = useCallback(() => {
+    if (!shownEmergencyFlag) {
+      setEmergencyOpen(false)
+      return true
+    }
+    const resolved = canDismissEmergency(shownEmergencyFlag.id, emergencyResponses, emergencyCancellations)
+    if (!resolved) return false
+    setEmergencyOpen(false)
+    return true
+  }, [emergencyCancellations, emergencyResponses, shownEmergencyFlag])
+
+  const recordEmergencyResponse = useCallback((record: EmergencyResponseRecord) => {
+    setSaving(true)
+    setEmergencyResponses((records) => [...records, record])
+    setFlagState((previous) => ({
+      ...previous,
+      [record.flagId]: {
+        acknowledgedBy: record.recordedBy,
+        acknowledgedAt: record.recordedAt,
+        resolutionStatus: 'action_in_progress',
+      },
+    }))
+    setEmergencyOpen(false)
+  }, [])
+
+  const cancelEmergency = useCallback((record: EmergencyCancellationRecord) => {
+    setSaving(true)
+    setEmergencyCancellations((records) => [...records, record])
+    setFlagState((previous) => ({
+      ...previous,
+      [record.flagId]: {
+        acknowledgedBy: record.authorizedUser,
+        acknowledgedAt: record.at,
+        resolutionStatus: 'closed',
+      },
+    }))
+    setEmergencyOpen(false)
+  }, [])
+
+  const progressFor = useCallback(
+    (sectionId: string) => sectionProgress(sectionId, answers, redFlags),
+    [answers, redFlags],
+  )
 
   const resetDraft = useCallback(() => {
-    try {
-      localStorage.removeItem(STORAGE_KEY)
-    } catch {
-      /* ignore */
-    }
+    localStorage.removeItem(STORAGE_KEY)
     setAnswers(SEED_ANSWERS)
-    setReviewStatus('not-submitted')
-    setAcknowledgedFlags([])
+    setReviewStatus('draft')
+    setFlagState({})
+    setEmergencyResponses([])
+    setEmergencyCancellations([])
+    setWorkflowEvents([])
     setLastSaved(Date.now())
   }, [])
 
-  const value: CgraContextValue = {
-    answers,
-    setAnswer,
-    view,
-    setView,
-    activeSectionId,
-    setActiveSectionId,
-    lastSaved,
-    saving,
-    reviewStatus,
-    setReviewStatus: handleSetReviewStatus,
-    redFlags,
-    acknowledgeFlag,
-    acknowledgedFlags,
-    scores,
-    completion,
-    progressFor,
-    emergencyFlag,
-    emergencyOpen,
-    openEmergency,
-    closeEmergency,
-    resetDraft,
-  }
-
-  return <CgraContext.Provider value={value}>{children}</CgraContext.Provider>
+  return (
+    <CgraContext.Provider value={{
+      answers,
+      setAnswer,
+      view,
+      setView,
+      activeSectionId,
+      setActiveSectionId,
+      lastSaved,
+      saving,
+      reviewStatus,
+      transitionReview,
+      redFlags,
+      acknowledgeFlag,
+      acknowledgedFlags,
+      scores,
+      completion,
+      progressFor,
+      submissionGate,
+      emergencyFlag: shownEmergencyFlag,
+      emergencyOpen: shownEmergencyOpen,
+      openEmergency,
+      closeEmergency,
+      recordEmergencyResponse,
+      cancelEmergency,
+      emergencyResponses,
+      emergencyCancellations,
+      workflowEvents,
+      resetDraft,
+    }}>
+      {children}
+    </CgraContext.Provider>
+  )
 }
 
 export function useCgra() {
-  const ctx = useContext(CgraContext)
-  if (!ctx) throw new Error('useCgra must be used within CgraProvider')
-  return ctx
+  const context = useContext(CgraContext)
+  if (!context) throw new Error('useCgra must be used within CgraProvider')
+  return context
 }
